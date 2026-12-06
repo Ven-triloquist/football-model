@@ -1,0 +1,15 @@
+{
+  "xi": 0.0035,
+  "xg_weight": 0.4,
+  "draw": "inflate",
+  "promoted_att": -0.1363,
+  "promoted_def": 0.0814,
+  "promoted_n": 19,
+  "rule": "lowest validation RPS; within 0.0005 RPS the lowest O/U 2.5 log-loss",
+  "validation_seasons": [
+    "2016/17",
+    "2017/18",
+    "2018/19",
+    "2019/20"
+  ]
+}
