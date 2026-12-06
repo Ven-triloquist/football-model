@@ -1,0 +1,6 @@
+{
+  "xi": 0.001,
+  "xg_weight": 0.4,
+  "draw": "rho",
+  "note": "RPS flat for xi<=0.0019 (<=0.0008 apart) while O/U logloss worsens with slower decay; picked the middle value. Chosen on validation seasons 2016/17-2019/20 only."
+}

@@ -1,0 +1,45 @@
+{
+  "test_seasons": [
+    "2020/21",
+    "2021/22",
+    "2022/23",
+    "2023/24",
+    "2024/25",
+    "2025/26",
+    "2026/27"
+  ],
+  "n_test": 1962,
+  "rps_model": 0.19311422032656028,
+  "rps_market": 0.18600079582784645,
+  "ou_logloss_model": 0.6665372649397743,
+  "ou_logloss_market": 0.655441411108927,
+  "betting_main": {
+    "probs": "platt",
+    "min_edge": 0.05,
+    "line_rule": 0.5,
+    "bets": 1351.0,
+    "hit_rate": 0.3560325684678016,
+    "avg_odds": 2.9138490007401923,
+    "avg_model_p": 0.4407224610617072,
+    "avg_edge": 0.17134955670267188,
+    "roi": -0.09307549962990377,
+    "roi_90lo": -0.15144170984455962,
+    "roi_90hi": -0.03411843079200593,
+    "avg_clv": -0.049460883716539346,
+    "clv_pos_share": 0.27557058326289097,
+    "kelly_bank_end": 1.4111164056878154
+  },
+  "validation_seasons": "2016/17\u20132019/20",
+  "model_config": {
+    "xi": 0.001,
+    "window_days": 1095,
+    "prior_sd": 0.35,
+    "promoted_att": -0.2,
+    "promoted_def": 0.15,
+    "xg_weight": 0.4,
+    "max_goals": 10,
+    "gh_nodes": 7,
+    "fit_rho": true,
+    "fit_draw_inflation": false
+  }
+}
