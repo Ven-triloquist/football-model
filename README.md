@@ -15,8 +15,38 @@ python -m fm download --league eredivisie   # free CSVs from football-data.co.uk
 python -m fm build-db --league eredivisie   # tidy table -> data/football.db (SQLite)
 python -m fm tune     --league eredivisie   # grid search on validation seasons only (~10 min, 4 cores)
 python -m fm backtest --league eredivisie   # walk-forward 2016/17-2026/27 + report (~30 s)
+python -m fm predict  --league eredivisie   # upcoming fixtures: 1X2 %, pick, value flags
 pytest -q
 ```
+
+## Daily predictions and the apps
+
+`python -m fm predict --league <league>` and the Windows/Android apps run **the same
+stdlib-only predictor** (`fm/lite/`). It downloads the free football-data.co.uk files,
+fits the backtested model on the device and prints one card per upcoming match:
+
+* home/draw/away %, expected goals, likeliest score, an 80% band on the home-win chance
+* **PICK**: the most likely of ~20 markets (1X2, totals, team totals, BTTS, half goals) at or below 80%
+* "model vs odds" flags where the model's EV at Bet365 prices is ≥5%. These are shown for
+  transparency only: in the backtest such edges *lost* money.
+* a pick log that settles itself from later results and shows a 30-day hit rate vs claimed probability
+
+`tests/test_lite_parity.py` checks the predictor against the backtested numpy model (ratings to
+1e-6, markets to 0.1 pp). Leagues other than Eredivisie work but are labelled *untested*.
+
+### Getting the apps
+
+The apps are built by GitHub Actions (`.github/workflows/build-apps.yml`), no local Flutter/Android SDK needed:
+
+1. GitHub → **Actions** → **Build apps** → **Run workflow** (or push a tag `v0.2.0` to also create a Release).
+2. When it finishes (~20 min), download the artifacts from the run page:
+   * `football-model-android` → the `.apk`. On the phone allow "install unknown apps" for your browser/files app and open it.
+   * `football-model-windows` → unzip, run `football-model.exe`. Windows SmartScreen will warn
+     ("unrecognised app", the exe is not code-signed) → *More info* → *Run anyway*.
+3. Updates: run the workflow again and install over the old app. The APK is always signed with the
+   same key (repo secrets `ANDROID_KEYSTORE_*`), so the pick log survives updates.
+
+Local desktop run without building: `pip install flet==1.1.4 && flet run app/src/main.py`.
 
 ## What's inside
 

@@ -4,6 +4,7 @@ python -m fm download  --league eredivisie
 python -m fm build-db  --league eredivisie
 python -m fm tune      --league eredivisie      # grid on validation seasons only
 python -m fm backtest  --league eredivisie      # walk-forward with tuned config + report
+python -m fm predict   --league eredivisie      # upcoming fixtures: card per match + pick
 """
 from __future__ import annotations
 
@@ -81,11 +82,46 @@ def cmd_backtest(league: str) -> None:
     print(f"report written to {out / 'README.md'}")
 
 
+def cmd_predict(league: str, days: int, as_json: str | None) -> None:
+    from fm.lite.data import LEAGUES
+    from fm.lite.predict import build_cards, cards_json, track_record
+    cards, meta = build_cards(league, days_ahead=days)
+    if as_json:
+        open(as_json, "w").write(cards_json(cards, meta))
+    name = LEAGUES[league][1]
+    print(f"\n{name} - model as of {meta['asof']}"
+          + ("" if meta["backtested"] else "  [NOT BACKTESTED for this league yet]"))
+    if not cards:
+        print("  no fixtures in the next", days, "days")
+    for c in cards:
+        band = c.band
+        print(f"\n{c.date} {c.time}  {c.home} v {c.away}")
+        print(f"  1X2  {c.p_home:5.1%} / {c.p_draw:5.1%} / {c.p_away:5.1%}"
+              f"   (home 80% band {band['H_lo']:.0%}-{band['H_hi']:.0%})"
+              f"   xG {c.xg_home:.2f}-{c.xg_away:.2f}, likeliest {c.top_score}")
+        odds = f" @ {c.pick_odds:.2f}" if c.pick_odds else ""
+        print(f"  PICK {c.pick_label} {c.pick_p:.0%}{odds}")
+        for v in c.values:
+            print(f"  model edge {v['edge']:+.0%}: {v['market']} @ {v['odds']:.2f}"
+                  "  (backtest: such edges lost money)")
+        if c.promoted:
+            print(f"  note: promoted team(s) {', '.join(c.promoted)} -> wider uncertainty")
+    tr = track_record(league)
+    if tr["n"]:
+        print(f"\nLast {tr['days']} days: {tr['hits']}/{tr['n']} picks hit ({tr['hit_rate']:.0%}), "
+              f"average claimed {tr['avg_claimed']:.0%}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="fm")
-    ap.add_argument("cmd", choices=["download", "build-db", "tune", "backtest", "all"])
+    ap.add_argument("cmd", choices=["download", "build-db", "tune", "backtest", "predict", "all"])
     ap.add_argument("--league", default="eredivisie")
+    ap.add_argument("--days", type=int, default=7, help="predict: days ahead")
+    ap.add_argument("--json", default=None, help="predict: also write cards to this JSON file")
     a = ap.parse_args()
+    if a.cmd == "predict":
+        cmd_predict(a.league, a.days, a.json)
+        return
     if a.cmd in ("download", "all"):
         download_league(a.league)
     if a.cmd in ("build-db", "all"):

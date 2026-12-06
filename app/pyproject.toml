@@ -1,0 +1,17 @@
+[project]
+name = "football-model"
+version = "0.2.0"
+description = "Calibrated football match probabilities, computed on the device"
+requires-python = ">=3.10"
+dependencies = [
+  "flet==1.1.4",
+  "certifi",   # CA bundle for HTTPS on Android
+]
+
+[tool.flet]
+product = "Football model"
+company = "football-model"
+copyright = "Copyright (C) 2026"
+
+[tool.flet.app]
+path = "src"

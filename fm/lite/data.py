@@ -1,0 +1,140 @@
+"""Stdlib-only data access: football-data.co.uk results + upcoming fixtures, cached on disk."""
+from __future__ import annotations
+
+import csv
+import io
+import os
+import ssl
+import time
+import urllib.request
+from datetime import date, datetime
+from pathlib import Path
+
+from .engine import Match
+
+BASE = "https://www.football-data.co.uk"
+LEAGUES = {  # key: (football-data division code, display name)
+    "eredivisie": ("N1", "Eredivisie"),
+    "premier_league": ("E0", "Premier League"),
+    "la_liga": ("SP1", "La Liga"),
+    "bundesliga": ("D1", "Bundesliga"),
+    "serie_a": ("I1", "Serie A"),
+    "ligue_1": ("F1", "Ligue 1"),
+    "primeira_liga": ("P1", "Primeira Liga"),
+}
+BACKTESTED = {"eredivisie"}
+
+ODDS_COLS = {"o_h": "B365H", "o_d": "B365D", "o_a": "B365A", "o_over25": "B365>2.5",
+             "o_under25": "B365<2.5", "ah_line": "AHh", "o_ahh": "B365AHH", "o_aha": "B365AHA"}
+
+
+def default_cache_dir() -> Path:
+    base = os.environ.get("FLET_APP_STORAGE_DATA") or os.environ.get("FM_CACHE_DIR")
+    p = Path(base) if base else Path.home() / ".football-model"
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+def _ssl_context():
+    try:
+        import certifi  # bundled in the apps: Android's Python has no system CA store
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        return ssl.create_default_context()
+
+
+def fetch(url: str, path: Path, max_age_h: float = 6.0) -> bytes:
+    """Download with a disk cache. Falls back to the cached copy when offline."""
+    if path.exists() and (time.time() - path.stat().st_mtime) < max_age_h * 3600:
+        return path.read_bytes()
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "football-model/0.2"})
+        with urllib.request.urlopen(req, timeout=30, context=_ssl_context()) as r:
+            body = r.read()
+        if len(body) > 200:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(body)
+            return body
+    except Exception:
+        if path.exists():
+            return path.read_bytes()
+        raise
+    return path.read_bytes() if path.exists() else body
+
+
+def _num(v):
+    try:
+        return float(v) if v not in (None, "") else None
+    except ValueError:
+        return None
+
+
+def _date(s: str) -> date | None:
+    for fmt in ("%d/%m/%Y", "%d/%m/%y"):
+        try:
+            return datetime.strptime(s.strip(), fmt).date()
+        except (ValueError, AttributeError):
+            pass
+    return None
+
+
+def parse_rows(body: bytes, division: str | None = None, season: str = "") -> list[Match]:
+    text = body.decode("utf-8-sig", errors="replace")
+    out = []
+    for r in csv.DictReader(io.StringIO(text)):
+        if division and r.get("Div") != division:
+            continue
+        d = _date(r.get("Date", ""))
+        if not d or not r.get("HomeTeam"):
+            continue
+        m = Match(date=d, home=r["HomeTeam"].strip(), away=r["AwayTeam"].strip(),
+                  fthg=_num(r.get("FTHG")), ftag=_num(r.get("FTAG")),
+                  hthg=_num(r.get("HTHG")), htag=_num(r.get("HTAG")),
+                  hs=_num(r.get("HS")), as_=_num(r.get("AS")), hst=_num(r.get("HST")), ast=_num(r.get("AST")),
+                  hxg=_num(r.get("HxG")), axg=_num(r.get("AxG")), season=season)
+        m.odds = {k: _num(r.get(c)) for k, c in ODDS_COLS.items()}
+        m.odds["time"] = (r.get("Time") or "").strip()
+        out.append(m)
+    return out
+
+
+def season_code(start_year: int) -> str:
+    return f"{start_year % 100:02d}{(start_year + 1) % 100:02d}"
+
+
+def current_season_start(today: date) -> int:
+    return today.year if today.month >= 7 else today.year - 1
+
+
+def load_history(league: str, today: date, n_seasons: int = 4, cache: Path | None = None) -> list[Match]:
+    cache = cache or default_cache_dir()
+    code = LEAGUES[league][0]
+    start = current_season_start(today)
+    matches = []
+    for y in range(start - n_seasons + 1, start + 1):
+        s = season_code(y)
+        url = f"{BASE}/mmz4281/{s}/{code}.csv"
+        # past seasons never change: keep for a year; current season: refresh every 6 h
+        age = 6.0 if y == start else 24 * 365
+        try:
+            body = fetch(url, cache / league / f"{code}_{s}.csv", max_age_h=age)
+        except Exception:
+            continue
+        matches += parse_rows(body, season=s)
+    return sorted(matches, key=lambda m: m.date)
+
+
+def load_fixtures(league: str, today: date, cache: Path | None = None) -> list[Match]:
+    cache = cache or default_cache_dir()
+    body = fetch(f"{BASE}/fixtures.csv", cache / "fixtures.csv", max_age_h=3.0)
+    code = LEAGUES[league][0]
+    return [m for m in parse_rows(body, division=code) if m.date >= today]
+
+
+def promoted(history: list[Match]) -> set[str]:
+    seasons = sorted({m.season for m in history})
+    if len(seasons) < 2:
+        return set()
+    cur = {m.home for m in history if m.season == seasons[-1]}
+    prev = {m.home for m in history if m.season == seasons[-2]}
+    return cur - prev

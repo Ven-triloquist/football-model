@@ -225,3 +225,5 @@ __marimo__/
 # project
 data/
 *.db
+app/build/
+app/src/fm_lite/

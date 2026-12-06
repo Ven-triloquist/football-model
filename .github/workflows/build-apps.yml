@@ -1,0 +1,91 @@
+name: Build apps
+
+# Run manually (Actions tab -> Build apps -> Run workflow) or push a tag like v0.2.0
+# to also publish a GitHub Release with the APK and the Windows zip attached.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  FLET_VERSION: "1.1.4"
+  PYTHONUTF8: "1"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt flet==$FLET_VERSION
+      - run: pytest -q
+
+  android:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install flet==$FLET_VERSION
+      - name: Bundle the predictor into the app
+        run: cp -r fm/lite app/src/fm_lite
+      - name: Restore signing key
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
+      - name: Build APK
+        working-directory: app
+        run: >
+          flet build apk --yes --no-rich-output
+          --org io.github.ventriloquist --product "Football model"
+          --build-number ${{ github.run_number }} --build-version 0.2.${{ github.run_number }}
+          --android-signing-key-store "$RUNNER_TEMP/upload.jks"
+          --android-signing-key-store-password "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
+          --android-signing-key-password "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
+          --android-signing-key-alias "${{ secrets.ANDROID_KEY_ALIAS }}"
+      - run: ls -la app/build/apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: football-model-android
+          path: app/build/apk/*.apk
+
+  windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install flet==${{ env.FLET_VERSION }}
+      - name: Bundle the predictor into the app
+        shell: pwsh
+        run: Copy-Item -Recurse fm/lite app/src/fm_lite
+      - name: Build Windows app
+        working-directory: app
+        run: >
+          flet build windows --yes --no-rich-output
+          --org io.github.ventriloquist --product "Football model"
+          --build-number ${{ github.run_number }} --build-version 0.2.${{ github.run_number }}
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path app/build/windows/* -DestinationPath football-model-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: football-model-windows
+          path: football-model-windows.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
