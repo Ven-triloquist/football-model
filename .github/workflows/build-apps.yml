@@ -12,6 +12,11 @@ on:
 permissions:
   contents: write
 
+# A newer push to the same branch cancels a build still in progress (saves Actions minutes).
+concurrency:
+  group: build-apps-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   FLET_VERSION: "1.1.4"
   PYTHONUTF8: "1"
