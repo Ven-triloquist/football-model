@@ -19,12 +19,12 @@ Model config: `{"xi": 0.0019, "window_days": 1095, "prior_sd": 0.35, "promoted_a
 
 ### Over/Under 2.5
 
-| forecast                 |    n |    Brier |   logloss |    ECE |
-|:-------------------------|-----:|---------:|----------:|-------:|
-| model raw                | 1935 |   0.2319 |    0.6559 | 0.0290 |
-| model + Platt            | 1935 |   0.2317 |    0.6553 | 0.0164 |
-| model + isotonic         | 1935 |   0.2327 |    0.6607 | 0.0190 |
-| market close (de-vigged) | 1935 | nan      |  nan      | 0.0252 |
+| forecast                 |    n |   Brier |   logloss |    ECE |
+|:-------------------------|-----:|--------:|----------:|-------:|
+| model raw                | 1935 |  0.2319 |    0.6559 | 0.0290 |
+| model + Platt            | 1935 |  0.2317 |    0.6553 | 0.0164 |
+| model + isotonic         | 1935 |  0.2327 |    0.6607 | 0.0190 |
+| market close (de-vigged) | 1935 |  0.2264 |    0.6442 | 0.0247 |
 
 
 ### Does the model add information beyond the Bet365 pre-match price?

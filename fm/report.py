@@ -310,7 +310,9 @@ def compare_leagues(reports_dir: Path | None = None) -> str:
         if not f.exists():
             continue
         s = json.loads(f.read_text())
-        b = s["betting_main"]; c = s.get("model_config", {})
+        b = s["betting_main"]
+        cf = reports_dir / key / "best_config.json"
+        c = json.loads(cf.read_text()) if cf.exists() else {}
         rows.append({"league": name, "n test": s["n_test"],
                      "RPS model": s["rps_model"], "RPS close": s["rps_market"],
                      "gap": s["rps_model"] - s["rps_market"],
@@ -318,8 +320,9 @@ def compare_leagues(reports_dir: Path | None = None) -> str:
                      "blend w (val)": s.get("blend_best_weight_validation"),
                      "ECE med": s.get("ece_median_raw"), "ECE max": s.get("ece_max_raw"),
                      "draw pred": s.get("draw_pred"), "draw act": s.get("draw_actual"),
-                     "bets": b.get("bets"), "ROI": b.get("roi"), "CLV": b.get("avg_clv"),
-                     "xi": c.get("xi"), "xG w": c.get("xg_weight"), "draw": c.get("draw")})
+                     "bets": int(b.get("bets") or 0), "ROI": b.get("roi"), "CLV": b.get("avg_clv"),
+                     "xi": c.get("xi"), "xG w": c.get("xg_weight"), "draw": c.get("draw"),
+                     "promoted att/def": f"{c.get('promoted_att', 0):+.2f}/{c.get('promoted_def', 0):+.2f}"})
     tab = pd.DataFrame(rows)
     md = ["# All leagues, sealed test seasons\n",
           "One row per league, from `reports/<league>/summary.json`. Each league's settings were tuned on its own "

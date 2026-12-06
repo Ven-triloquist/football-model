@@ -12,7 +12,7 @@
   "rps_model": 0.1982052660293137,
   "rps_market": 0.1913654338717887,
   "ou_logloss_model": 0.6766958045619034,
-  "ou_logloss_market": NaN,
+  "ou_logloss_market": 0.6650105070650243,
   "betting_main": {
     "probs": "platt",
     "min_edge": 0.05,
