@@ -223,7 +223,7 @@ __marimo__/
 .streamlit/secrets.toml
 
 # project
-data/
+/data/
 *.db
 app/build/
 app/src/fm_lite/

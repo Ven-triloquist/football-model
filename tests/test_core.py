@@ -94,3 +94,10 @@ def test_ah_ev_matches_settlement():
     P = np.zeros((11, 11)); P[2, 1] = 0.5; P[0, 0] = 0.5
     ev, _, _ = ah_expected_return(P, -0.25, "H", 2.0)
     assert ev == pytest.approx(0.5 * 1.0 + 0.5 * -0.5)
+
+
+def test_zero_odds_fall_back_to_next_source():
+    from fm.data.clean import _coalesce
+    df = pd.DataFrame({"PSC": [0.0, 2.1, None], "AvgC": [1.9, 2.0, 2.2], "AHh": [-0.5, 0.0, 1.0]})
+    assert _coalesce(df, ["PSC", "AvgC"]).tolist() == [1.9, 2.1, 2.2]
+    assert _coalesce(df, ["AHh"], is_price=False).tolist() == [-0.5, 0.0, 1.0]
