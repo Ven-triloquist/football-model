@@ -62,3 +62,21 @@ def test_pick_and_settlement_keys():
     assert p <= 0.80 and key in PICK_MARKETS and "{" not in label
     assert all(k in mk for k in PICK_MARKETS)
     assert math.isclose(mk["H"] + mk["D"] + mk["A"], 1, abs_tol=1e-9)
+
+
+@pytest.mark.parametrize("fit_rho,fit_inf", [(False, True), (True, True)])
+def test_engine_matches_numpy_model_draw_modes(fit_rho, fit_inf):
+    df = _synthetic(seed=5)
+    asof = df.date.max() + pd.Timedelta(days=1)
+    ref = dc.fit(df, asof, ModelConfig(xi=0.001, xg_weight=0.4, fit_rho=fit_rho, fit_draw_inflation=fit_inf))
+    lite_matches = [engine.Match(date=r.date.date(), home=r.home, away=r.away, fthg=r.fthg, ftag=r.ftag,
+                                 hthg=r.hthg, htag=r.htag, hs=r.hs, as_=r.as_, hst=r.hst, ast=r.ast)
+                    for r in df.itertuples()]
+    lite = engine.fit(lite_matches, asof.date(), fit_rho=fit_rho, fit_draw_inflation=fit_inf)
+    assert lite.rho == pytest.approx(ref.rho, abs=3e-3)
+    assert lite.delta == pytest.approx(ref.delta, abs=3e-3)
+    for h, a in (("T0", "T5"), ("T7", "T2")):
+        m_ref = all_markets(ref.score_matrix(h, a), ref.half_share_home, ref.half_share_away)
+        m_lite = engine.all_markets(lite.score_matrix(h, a), lite.s_home, lite.s_away)
+        for k in ("H", "D", "A", "O2.5", "BTTS"):
+            assert m_lite[k] == pytest.approx(m_ref[k], abs=1e-3), k

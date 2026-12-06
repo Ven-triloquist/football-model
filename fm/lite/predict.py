@@ -10,6 +10,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from . import data, engine
+from .params import PARAMS
 
 PICK_CAP = 0.80          # the pick is the most likely market at or below this probability
 VALUE_EDGE = 0.05        # flag a price when model EV >= 5% (backtest: these edges did NOT pay)
@@ -101,7 +102,7 @@ def build_cards(league: str, today: date | None = None, cache: Path | None = Non
                 if f.date <= today + timedelta(days=days_ahead)]
     promo = data.promoted(hist)
     teams = {f.home for f in fixtures} | {f.away for f in fixtures}
-    model = engine.fit(hist, today, extra_teams=teams, promoted=promo)
+    model = engine.fit(hist, today, extra_teams=teams, promoted=promo, **PARAMS.get(league, {}))
     cards = []
     for f in sorted(fixtures, key=lambda m: (m.date, m.odds.get("time", ""))):
         M = model.score_matrix(f.home, f.away)

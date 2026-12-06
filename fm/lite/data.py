@@ -22,7 +22,8 @@ LEAGUES = {  # key: (football-data division code, display name)
     "ligue_1": ("F1", "Ligue 1"),
     "primeira_liga": ("P1", "Primeira Liga"),
 }
-BACKTESTED = {"eredivisie"}
+from .params import PARAMS  # noqa: E402
+BACKTESTED = set(PARAMS)   # leagues with a walk-forward backtest and tuned settings
 
 ODDS_COLS = {"o_h": "B365H", "o_d": "B365D", "o_a": "B365A", "o_over25": "B365>2.5",
              "o_under25": "B365<2.5", "ah_line": "AHh", "o_ahh": "B365AHH", "o_aha": "B365AHA"}

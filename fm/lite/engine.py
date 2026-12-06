@@ -16,7 +16,7 @@ from datetime import date
 
 # Settings chosen on validation seasons 2016/17-2019/20 (reports/eredivisie/best_config.json)
 DEFAULTS = dict(xi=0.001, window_days=1095, prior_sd=0.35, promoted_att=-0.20, promoted_def=0.15,
-                xg_weight=0.4, max_goals=10)
+                xg_weight=0.4, max_goals=10, fit_rho=True, fit_draw_inflation=False)
 
 GH_X = [-3.7504397177257425, -2.366759410734541, -1.1544053947399682, 0.0,
         1.1544053947399682, 2.366759410734541, 3.7504397177257425]
@@ -67,13 +67,16 @@ def poisson_pmf(lam: float, G: int) -> list[float]:
     return p
 
 
-def dc_matrix(lh: float, la: float, rho: float, G: int) -> list[list[float]]:
+def dc_matrix(lh: float, la: float, rho: float, G: int, delta: float = 0.0) -> list[list[float]]:
     ph, pa = poisson_pmf(lh, G), poisson_pmf(la, G)
     M = [[ph[x] * pa[y] for y in range(G + 1)] for x in range(G + 1)]
     M[0][0] *= 1 - lh * la * rho
     M[0][1] *= 1 + lh * rho
     M[1][0] *= 1 + la * rho
     M[1][1] *= 1 - rho
+    if delta:
+        for x in range(G + 1):
+            M[x][x] *= 1 + delta
     s = 0.0
     for x in range(G + 1):
         for y in range(G + 1):
@@ -113,6 +116,7 @@ class LiteModel:
     s_away: float
     G: int
     n_train: int
+    delta: float = 0.0
 
     def _x(self, home: str, away: str):
         n, ix = len(self.teams), {t: i for i, t in enumerate(self.teams)}
@@ -149,7 +153,7 @@ class LiteModel:
                 z0, z1 = xj, xi_
                 eh = mh + l11 * z0
                 ea = ma + l21 * z0 + l22 * z1
-                M = dc_matrix(math.exp(eh), math.exp(ea), self.rho, G)
+                M = dc_matrix(math.exp(eh), math.exp(ea), self.rho, G, self.delta)
                 for x in range(G + 1):
                     row, arow = M[x], acc[x]
                     for y in range(G + 1):
@@ -165,7 +169,7 @@ class LiteModel:
         H, D, A = [], [], []
         for _ in range(n):
             z0, z1 = rng.gauss(0, 1), rng.gauss(0, 1)
-            M = dc_matrix(math.exp(mh + l11 * z0), math.exp(ma + l21 * z0 + l22 * z1), self.rho, self.G)
+            M = dc_matrix(math.exp(mh + l11 * z0), math.exp(ma + l21 * z0 + l22 * z1), self.rho, self.G, self.delta)
             h, d, a = outcome_probs(M)
             H.append(h); D.append(d); A.append(a)
         out = {}
@@ -265,7 +269,7 @@ def fit(matches: list[Match], asof: date, extra_teams=(), promoted=frozenset(), 
     _, H = grad_hess(theta)
     L = _cholesky(H)
 
-    # rho: weighted log-likelihood of actual scores, golden-section search on [-0.25, 0.25]
+    # rho / draw inflation: weighted log-likelihood of actual scores given the ratings
     G = cfg["max_goals"]
     obs = []
     for m in tr:
@@ -274,31 +278,42 @@ def fit(matches: list[Match], asof: date, extra_teams=(), promoted=frozenset(), 
         lh = math.exp(min(max(theta[0] + theta[1] + theta[2 + h] + theta[2 + n + a], -5), 3))
         la = math.exp(min(max(theta[0] + theta[2 + a] + theta[2 + n + h], -5), 3))
         ph, pa = poisson_pmf(lh, G), poisson_pmf(la, G)
-        obs.append((w, lh, la, min(int(m.fthg), G), min(int(m.ftag), G), ph, pa, sum(ph) * sum(pa)))
+        diag_rest = sum(ph[i] * pa[i] for i in range(2, G + 1))
+        obs.append((w, lh, la, min(int(m.fthg), G), min(int(m.ftag), G), ph, pa, sum(ph) * sum(pa), diag_rest))
 
-    def nll(rho):
+    def nll(rho, delta):
         tot = 0.0
-        for w, lh, la, x, y, ph, pa, base in obs:
+        for w, lh, la, x, y, ph, pa, base, diag_rest in obs:
             taus = {(0, 0): 1 - lh * la * rho, (0, 1): 1 + lh * rho, (1, 0): 1 + la * rho, (1, 1): 1 - rho}
             Z = base + sum((max(t, 0.0) - 1) * ph[i] * pa[j] for (i, j), t in taus.items())
-            p = max(taus.get((x, y), 1.0), 0.0) * ph[x] * pa[y] / Z
+            Z += delta * (max(taus[(0, 0)], 0.0) * ph[0] * pa[0] + max(taus[(1, 1)], 0.0) * ph[1] * pa[1]
+                          + diag_rest)
+            t = max(taus.get((x, y), 1.0), 0.0) * (1 + delta if x == y else 1.0)
+            p = t * ph[x] * pa[y] / Z
             tot -= w * math.log(max(p, 1e-12))
         return tot
 
-    rho = 0.0
-    if len(obs) > 30:
-        lo, hi = -0.25, 0.25
+    def golden(f, lo, hi, tol=1e-5):
         gr = (math.sqrt(5) - 1) / 2
         c, d = hi - gr * (hi - lo), lo + gr * (hi - lo)
-        fc, fd = nll(c), nll(d)
-        while hi - lo > 1e-5:
+        fc, fd = f(c), f(d)
+        while hi - lo > tol:
             if fc < fd:
                 hi, d, fd = d, c, fc
-                c = hi - gr * (hi - lo); fc = nll(c)
+                c = hi - gr * (hi - lo); fc = f(c)
             else:
                 lo, c, fc = c, d, fd
-                d = lo + gr * (hi - lo); fd = nll(d)
-        rho = (lo + hi) / 2
+                d = lo + gr * (hi - lo); fd = f(d)
+        return (lo + hi) / 2
+
+    rho = delta = 0.0
+    if len(obs) > 30:
+        sweeps = 6 if (cfg["fit_rho"] and cfg["fit_draw_inflation"]) else 1
+        for _ in range(sweeps):   # coordinate descent; one pass when only one parameter is free
+            if cfg["fit_rho"]:
+                rho = golden(lambda r: nll(r, delta), -0.25, 0.25)
+            if cfg["fit_draw_inflation"]:
+                delta = golden(lambda d: nll(rho, d), -0.3, 0.6)
 
     # share of goals in the first half
     num_h = den_h = num_a = den_a = 0.0
@@ -308,7 +323,7 @@ def fit(matches: list[Match], asof: date, extra_teams=(), promoted=frozenset(), 
             num_h += w * m.hthg; den_h += w * m.fthg; num_a += w * m.htag; den_a += w * m.ftag
     s_h = num_h / den_h if den_h else 0.44
     s_a = num_a / den_a if den_a else 0.44
-    return LiteModel(teams, theta, L, rho, s_h, s_a, G, len(tr))
+    return LiteModel(teams, theta, L, rho, s_h, s_a, G, len(tr), delta)
 
 
 # --------------------------------------------------------------------------- markets

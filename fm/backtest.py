@@ -24,6 +24,27 @@ def promoted_teams(matches: pd.DataFrame) -> dict[str, set[str]]:
     return out
 
 
+def estimate_promoted_prior(matches: pd.DataFrame, seasons: list[str]) -> tuple[float, float, int]:
+    """Mean end-of-season attack/defence of newly promoted teams (neutral prior, no decay).
+
+    Only `seasons` are used, so pass pre-test seasons to keep the test sealed.
+    """
+    promo = promoted_teams(matches)
+    att, dfn = [], []
+    for s in seasons:
+        if not promo.get(s):
+            continue
+        end = matches.loc[matches.season == s, "date"].max() + pd.Timedelta(days=1)
+        f = dc.fit(matches, end, ModelConfig(xi=0.0, window_days=330))
+        r = f.ratings().set_index("team")
+        for t in promo[s]:
+            if t in r.index:
+                att.append(r.loc[t, "att"]); dfn.append(r.loc[t, "def"])
+    if not att:
+        return -0.20, 0.15, 0
+    return float(np.mean(att)), float(np.mean(dfn)), len(att)
+
+
 def walk_forward(matches: pd.DataFrame, seasons: list[str], cfg: ModelConfig,
                  with_bands: bool = False, verbose: bool = True) -> pd.DataFrame:
     matches = matches.sort_values("date").reset_index(drop=True)

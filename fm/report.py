@@ -56,8 +56,13 @@ def _rel_plot(ax, p_raw, p_cal, y, title):
     ax.tick_params(colors=INK2, labelsize=8)
 
 
+NAMES = {"eredivisie": "Eredivisie", "premier_league": "Premier League", "la_liga": "La Liga",
+         "bundesliga": "Bundesliga", "serie_a": "Serie A", "ligue_1": "Ligue 1", "primeira_liga": "Primeira Liga"}
+
+
 def build(preds: pd.DataFrame, test_seasons: list[str], out_dir: Path, meta: dict) -> str:
     out_dir.mkdir(parents=True, exist_ok=True)
+    name = NAMES.get(meta.get("league", ""), meta.get("league", "League"))
     preds = preds.sort_values("date").reset_index(drop=True)
     outs = binary_outcomes(preds)
 
@@ -141,7 +146,7 @@ def build(preds: pd.DataFrame, test_seasons: list[str], out_dir: Path, meta: dic
         _rel_plot(ax, preds.loc[T, k], cal["platt"][k][T], outs[k][T], k)
     axes[0, 0].legend(frameon=False, fontsize=8, loc="upper left")
     fig.supxlabel("predicted probability", color=INK2); fig.supylabel("observed frequency (90% CI)", color=INK2)
-    fig.suptitle(f"Eredivisie reliability, test seasons {test_seasons[0]}–{test_seasons[-1]}", x=0.01, ha="left", color=INK)
+    fig.suptitle(f"{name} reliability, test seasons {test_seasons[0]}–{test_seasons[-1]}", x=0.01, ha="left", color=INK)
     fig.tight_layout()
     fig.savefig(out_dir / "calibration.png", dpi=110)
     plt.close(fig)
@@ -246,11 +251,17 @@ def build(preds: pd.DataFrame, test_seasons: list[str], out_dir: Path, meta: dic
         "betting_main": {k: (float(v) if isinstance(v, (int, float, np.floating)) else v)
                          for k, v in tab_bet[(tab_bet.probs == "platt") & (tab_bet.min_edge == 0.05)
                                              & (tab_bet.line_rule == 0.5)].iloc[0].items()},
+        "blend_best_weight_validation": float(tab_blend.loc[tab_blend["RPS validation"].idxmin(), "model weight"]),
+        "blend_rps_test_market_only": float(tab_blend.loc[0, "RPS test"]),
+        "blend_rps_test_at_val_best": float(tab_blend.loc[tab_blend["RPS validation"].idxmin(), "RPS test"]),
+        "ece_median_raw": float(tab_cal["ECE raw"].median()), "ece_max_raw": float(tab_cal["ECE raw"].max()),
+        "draw_pred": float(t.D.mean()), "draw_actual": float((t.result == "D").mean()),
+        "pick_claimed": float(tab_pick.iloc[0]["claimed (calibrated)"]), "pick_hit": float(tab_pick.iloc[0]["hit rate"]),
         **meta,
     }
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2, default=str))
 
-    md = [f"# Eredivisie backtest report\n",
+    md = [f"# {name} backtest report\n",
           f"Walk-forward, refit weekly on data strictly before each week. Test seasons "
           f"**{test_seasons[0]} – {test_seasons[-1]}** ({int(T.sum())} matches). Hyper-parameters were chosen on "
           f"validation seasons {meta.get('validation_seasons')} only; test seasons were not used for any choice.\n",
@@ -287,3 +298,34 @@ def build(preds: pd.DataFrame, test_seasons: list[str], out_dir: Path, meta: dic
     text = "\n".join(md)
     (out_dir / "README.md").write_text(text)
     return text
+
+
+def compare_leagues(reports_dir: Path | None = None) -> str:
+    """Cross-league table from each reports/<league>/summary.json -> reports/README.md."""
+    from fm.config import REPORTS_DIR
+    reports_dir = reports_dir or REPORTS_DIR
+    rows = []
+    for key, name in NAMES.items():
+        f = reports_dir / key / "summary.json"
+        if not f.exists():
+            continue
+        s = json.loads(f.read_text())
+        b = s["betting_main"]; c = s.get("model_config", {})
+        rows.append({"league": name, "n test": s["n_test"],
+                     "RPS model": s["rps_model"], "RPS close": s["rps_market"],
+                     "gap": s["rps_model"] - s["rps_market"],
+                     "O/U ll model": s["ou_logloss_model"], "O/U ll close": s["ou_logloss_market"],
+                     "blend w (val)": s.get("blend_best_weight_validation"),
+                     "ECE med": s.get("ece_median_raw"), "ECE max": s.get("ece_max_raw"),
+                     "draw pred": s.get("draw_pred"), "draw act": s.get("draw_actual"),
+                     "bets": b.get("bets"), "ROI": b.get("roi"), "CLV": b.get("avg_clv"),
+                     "xi": c.get("xi"), "xG w": c.get("xg_weight"), "draw": c.get("draw")})
+    tab = pd.DataFrame(rows)
+    md = ["# All leagues, sealed test seasons\n",
+          "One row per league, from `reports/<league>/summary.json`. Each league's settings were tuned on its own "
+          "2016/17–2019/20 seasons; test = 2020/21 onwards. RPS and O/U log-loss: lower is better. "
+          "`gap` > 0 means the model is worse than the de-vigged closing price. `blend w (val)` is the model weight "
+          "in a model+pre-match-odds pool that minimised validation RPS (0 = the model adds nothing). Betting row: "
+          "Platt-calibrated, edge ≥ 5%, 0.5-goal line rule, ¼-Kelly.\n", _fmt(tab), "\n"]
+    (reports_dir / "README.md").write_text("\n".join(md))
+    return _fmt(tab)
