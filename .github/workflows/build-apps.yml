@@ -6,6 +6,8 @@ on:
   workflow_dispatch:
   push:
     tags: ["v*"]
+  pull_request:
+    paths: ["app/**", "fm/lite/**", ".github/workflows/build-apps.yml"]
 
 permissions:
   contents: write
