@@ -60,11 +60,14 @@ tablet) in a side rail, with the match cards in a grid of two or three columns.
 
 ### The scheduled live log (no app needed)
 
-`.github/workflows/live-log.yml` runs five times a day (05:41, 10:13, 13:37, 17:23, 21:53 UTC) and calls
-`python -m fm.lite.scheduled`. It saves every upcoming match of the seven leagues before kick-off and settles
+`.github/workflows/live-log.yml` runs up to eight times a day and calls `python -m fm.lite.scheduled`.
+How many: the repository variable `LIVE_LOG_RUNS_PER_DAY` (GitHub: *Settings → Secrets and variables →
+Actions → Variables*), a whole number 0–8, default 5, 0 pauses it. The slots are used in order of
+usefulness (13:37, 17:23, 10:13, 05:41, 21:53, 15:47, 19:29, 01:17 UTC), so even one run a day saves every
+match about a day ahead; switched-off slots are skipped before a runner starts and bill nothing. It saves every upcoming match of the seven leagues before kick-off and settles
 finished ones, on the `live-log` branch: `pick_log.json` (same format as the app's log) and `LIVE.md`, a page
 to read on GitHub with the totals, the latest results and the saved upcoming matches. Each run takes about
-five seconds and bills one Actions minute (about 150 a month; the repository is private).
+five seconds and bills one Actions minute: about 30 a month per daily run (150 at the default 5).
 
 Results come from football-data.co.uk (final) and, if the repository has a `FOOTBALL_DATA_ORG_KEY` secret,
 earlier from [football-data.org](https://www.football-data.org)'s free plan (`fm/lite/fdorg.py`). Its team
