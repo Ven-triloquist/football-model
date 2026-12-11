@@ -35,10 +35,15 @@ fits the backtested model on the device and prints one card per upcoming match:
   differ by 10 points or more on one outcome (in the backtest Bet365 was closer in about 60% of those matches)
 * a pick log that settles itself from later results
 
-The apps have two screens:
+The apps have two screens. On a phone they sit in a bottom bar; on a window 840 px or wider (desktop,
+tablet) in a side rail, with the match cards in a grid of two or three columns.
 
 * **Matches**: all seven leagues together, *Today / Tomorrow / 7 days*, filter by league, sort by kick-off,
-  clearest favourite or biggest gap with Bet365. Kick-off times are converted from UK time to the device's own time zone. The last
+  clearest favourite or biggest gap with Bet365. A strip on top counts the matches, the ones to check and the
+  next kick-off. Each card shows the teams with their expected goals, the model's home/draw/away bar with
+  Bet365's thinner bar under it, the pick and any notes (check team news, promoted team). Tap a card for the
+  full match: model vs Bet365 per outcome with the gap, the 80% band, over/under goal lines, team-to-score and
+  half markets, and a correct-score heatmap (0–5 goals each). Kick-off times are converted from UK time to the device's own time zone. The last
   cards show instantly at start; downloads (in parallel) and refits run in the background, and a league is
   only refitted when its data changed.
 * **Track record**, two sources that are never mixed:
@@ -46,12 +51,12 @@ The apps have two screens:
     (`fm/lite/backtest_record.csv.gz`, written by `python -m fm export-record`), scored with the app's own
     pick rule.
   * *Live*: the predictions this device saved before kick-off, each marked with the app version that saved
-    it (entries from before 0.5.0 are grouped as such). The app saves every upcoming match each time it
+    it (entries saved by 0.4.0 and earlier are grouped as older versions). The app saves every upcoming match each time it
     updates and stops updating an entry at kick-off. football-data.co.uk publishes the weekend's fixtures
     on Friday around midday UK time and the weekend's results on Monday night (seen in December 2026), so
     open the app once between Friday midday and the first kick-off, and again from Tuesday.
 
-  Both show, in this order: model vs bookmaker (RPS against Bet365 with the margin removed), the matches where the two disagreed by 10+ points, the picks (hit rate vs claimed, by band), whether the
+  Once matches are settled, both start with up to four tiles (matches, picks that came true, model error, Bet365 closer on big gaps), then: model vs bookmaker (RPS against Bet365 with the margin removed), the matches where the two disagreed by 10+ points, the picks (hit rate vs claimed, by band), whether the
   home/draw/away percentages come true, then every match with filters for league, period and hits/misses.
 
 `tests/test_lite_parity.py` checks the predictor against the backtested numpy model (ratings to
@@ -129,7 +134,7 @@ Local desktop run without building: `pip install flet==1.1.4 && flet run app/src
   [reports/stretch.md](reports/stretch.md)). On test: RPS 0.1991 → 0.1982 over all leagues (better in five,
   equal in the Premier League, Eredivisie 0.1945 → 0.1952); O/U 2.5 log-loss 0.6771 → 0.6773; "60–70%" now
   happens 66.9%, "70%+" 77.8% against 78.0% claimed. Value bets still lose in every league.
-* **Draws are under-predicted, and boosting them does not help (0.5.0).** On test the model gives 23.3% to
+* **Draws are under-predicted, and boosting them does not help (0.6.0).** On test the model gives 23.3% to
   draws, Bet365 24.5%, and 25.1% happened (Eredivisie 21.4% vs 24.6%, Primeira 21.9% vs 24.7%). A
   prediction-time draw boost (`draw_boost`) was tested with a rule fixed beforehand (`python -m fm draw`,
   [reports/draw.md](reports/draw.md)): on the validation seasons no boost beat none, so it stays at 0.
@@ -137,7 +142,7 @@ Local desktop run without building: `pip install flet==1.1.4 && flet run app/src
   only ~1 point short there. Even with hindsight on test, the boost that matches the average draw rate
   (about 0.1) leaves RPS at 0.1982 and improves 1X2 log-loss by 0.0008: the average looks right but
   the model cannot tell *which* matches will be draws any better.
-* **Model vs bookmaker, match by match (0.5.0).** When the model and Bet365 (margin removed) differ by
+* **Model vs bookmaker, match by match (0.6.0).** When the model and Bet365 (margin removed) differ by
   10 points or more on the home win, draw or away win (14% of test matches), Bet365 was closer in about
   60% of them, and more often the bigger the gap. A big gap usually means the model is missing something,
   such as team news, rather than the bookmaker being wrong. The app shows Bet365's numbers on every card and marks these

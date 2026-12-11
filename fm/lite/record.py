@@ -40,7 +40,7 @@ def _f(v):
 def _row(d: dict, source: str) -> dict:
     r = {k: (_f(d.get(k)) if k in _NUM else d.get(k)) for k in FIELDS}
     r["source"] = source
-    r["v"] = d.get("v")                       # live only: app version that saved it (None = before 0.5.0)
+    r["v"] = d.get("v")                       # live only: app version that saved it (None = 0.4.0 or earlier)
     if r["pick_p"] is None:
         r["pick_p"] = _f(d.get("p"))          # live log stores the pick probability as "p"
     if r["pick_key"] in PICK_MARKETS and None not in (r["fthg"], r["ftag"], r["hthg"], r["htag"]):
