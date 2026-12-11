@@ -4,17 +4,27 @@ name: Live log
 # the app. The log lives on its own branch, live-log (pick_log.json, and LIVE.md to read on GitHub),
 # so main's history stays clean and no app build is triggered.
 #
-# Times are UTC (Suriname = UTC-3). Each run takes about 5 seconds of work and bills 1 minute.
-#   05:41  overnight results          10:13  before the weekend's early kick-offs (11:15 UTC onward)
-#   13:37  after football-data.co.uk publishes the weekend's fixtures (Friday around 13:07 UK)
-#   17:23  before the evening kick-offs                21:53  the evening's results
+# How many runs a day: set the repository variable LIVE_LOG_RUNS_PER_DAY (GitHub: Settings ->
+# Secrets and variables -> Actions -> Variables) to a whole number 0-8. Default 5; 0 pauses it.
+# The slots below are used in this order, so a smaller number keeps the most useful ones.
+# Each run takes about 5 seconds and bills 1 minute; a slot that is switched off is skipped before
+# a runner starts and bills nothing. Times UTC (Suriname = UTC-3):
+#   1. 13:37  after football-data.co.uk publishes the weekend's fixtures (Friday around 13:07 UK);
+#             with only this one, everything is still saved about a day before kick-off
+#   2. 17:23  before the evening kick-offs      3. 10:13  before the weekend's early kick-offs
+#   4. 05:41  overnight results                 5. 21:53  the evening's results
+#   6. 15:47  before the late-afternoon games   7. 19:29  between the evening games
+#   8. 01:17  late results
 on:
   schedule:
-    - cron: "41 5 * * *"
-    - cron: "13 10 * * *"
     - cron: "37 13 * * *"
     - cron: "23 17 * * *"
+    - cron: "13 10 * * *"
+    - cron: "41 5 * * *"
     - cron: "53 21 * * *"
+    - cron: "47 15 * * *"
+    - cron: "29 19 * * *"
+    - cron: "17 1 * * *"
   workflow_dispatch:
 
 permissions:
@@ -26,6 +36,17 @@ concurrency:
 
 jobs:
   log:
+    # a run by hand always goes; a scheduled one only if its slot is within LIVE_LOG_RUNS_PER_DAY
+    if: >-
+      github.event_name != 'schedule' ||
+      (github.event.schedule == '37 13 * * *' && fromJSON(vars.LIVE_LOG_RUNS_PER_DAY || '5') >= 1) ||
+      (github.event.schedule == '23 17 * * *' && fromJSON(vars.LIVE_LOG_RUNS_PER_DAY || '5') >= 2) ||
+      (github.event.schedule == '13 10 * * *' && fromJSON(vars.LIVE_LOG_RUNS_PER_DAY || '5') >= 3) ||
+      (github.event.schedule == '41 5 * * *' && fromJSON(vars.LIVE_LOG_RUNS_PER_DAY || '5') >= 4) ||
+      (github.event.schedule == '53 21 * * *' && fromJSON(vars.LIVE_LOG_RUNS_PER_DAY || '5') >= 5) ||
+      (github.event.schedule == '47 15 * * *' && fromJSON(vars.LIVE_LOG_RUNS_PER_DAY || '5') >= 6) ||
+      (github.event.schedule == '29 19 * * *' && fromJSON(vars.LIVE_LOG_RUNS_PER_DAY || '5') >= 7) ||
+      (github.event.schedule == '17 1 * * *' && fromJSON(vars.LIVE_LOG_RUNS_PER_DAY || '5') >= 8)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
