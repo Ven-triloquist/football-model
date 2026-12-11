@@ -137,6 +137,11 @@ class FittedModel:
         xa[2 + ix[away]] = 1; xa[2 + n + ix[home]] = 1
         return stretch_design(xh, xa, getattr(self.cfg, "stretch", 1.0), getattr(self.cfg, "stretch_mode", "all"))
 
+    @property
+    def delta_pred(self) -> float:
+        """Draw inflation used for predictions: the fitted delta combined with the draw boost."""
+        return (1 + self.delta) * (1 + getattr(self.cfg, "draw_boost", 0.0)) - 1
+
     def log_rates(self, home: str, away: str) -> tuple[np.ndarray, np.ndarray]:
         """Mean and 2x2 covariance of (log lambda_home, log lambda_away)."""
         xh, xa = self._design(home, away)
@@ -147,14 +152,14 @@ class FittedModel:
         mu, S = self.log_rates(home, away)
         G = self.cfg.max_goals
         if not with_uncertainty:
-            return dc_matrix(np.exp(mu[0]), np.exp(mu[1]), self.rho, self.delta, G)[0]
+            return dc_matrix(np.exp(mu[0]), np.exp(mu[1]), self.rho, self.delta_pred, G)[0]
         x, w = np.polynomial.hermite_e.hermegauss(self.cfg.gh_nodes)  # N(0,1) nodes
         w = w / w.sum()
         L = np.linalg.cholesky(S + 1e-12 * np.eye(2))
         z = np.array(np.meshgrid(x, x)).reshape(2, -1)
         ww = np.outer(w, w).ravel()
         eta = mu[:, None] + L @ z
-        Ms = dc_matrix(np.exp(eta[0]), np.exp(eta[1]), self.rho, self.delta, G)
+        Ms = dc_matrix(np.exp(eta[0]), np.exp(eta[1]), self.rho, self.delta_pred, G)
         return np.tensordot(ww, Ms, axes=1)
 
     def prob_band(self, home: str, away: str, n: int = 300, q=(0.1, 0.9), seed: int = 0) -> dict:
@@ -162,7 +167,7 @@ class FittedModel:
         mu, S = self.log_rates(home, away)
         rng = np.random.default_rng(seed)
         eta = rng.multivariate_normal(mu, S, size=n)
-        Ms = dc_matrix(np.exp(eta[:, 0]), np.exp(eta[:, 1]), self.rho, self.delta, self.cfg.max_goals)
+        Ms = dc_matrix(np.exp(eta[:, 0]), np.exp(eta[:, 1]), self.rho, self.delta_pred, self.cfg.max_goals)
         pH = np.tril(Ms, -1).sum(axis=(1, 2))
         pA = np.triu(Ms, 1).sum(axis=(1, 2))
         pD = 1 - pH - pA

@@ -11,7 +11,8 @@ PARAMS = {
         "fit_rho": True,
         "fit_draw_inflation": False,
         "stretch": 1.2,
-        "stretch_mode": "supremacy"
+        "stretch_mode": "supremacy",
+        "draw_boost": 0.0
     },
     "premier_league": {
         "xi": 0.0005,
@@ -21,7 +22,8 @@ PARAMS = {
         "fit_rho": True,
         "fit_draw_inflation": False,
         "stretch": 1.2,
-        "stretch_mode": "supremacy"
+        "stretch_mode": "supremacy",
+        "draw_boost": 0.0
     },
     "la_liga": {
         "xi": 0.0019,
@@ -31,7 +33,8 @@ PARAMS = {
         "fit_rho": True,
         "fit_draw_inflation": True,
         "stretch": 1.2,
-        "stretch_mode": "supremacy"
+        "stretch_mode": "supremacy",
+        "draw_boost": 0.0
     },
     "bundesliga": {
         "xi": 0.0019,
@@ -41,7 +44,8 @@ PARAMS = {
         "fit_rho": True,
         "fit_draw_inflation": True,
         "stretch": 1.2,
-        "stretch_mode": "supremacy"
+        "stretch_mode": "supremacy",
+        "draw_boost": 0.0
     },
     "serie_a": {
         "xi": 0.0019,
@@ -51,7 +55,8 @@ PARAMS = {
         "fit_rho": True,
         "fit_draw_inflation": False,
         "stretch": 1.2,
-        "stretch_mode": "supremacy"
+        "stretch_mode": "supremacy",
+        "draw_boost": 0.0
     },
     "ligue_1": {
         "xi": 0.0035,
@@ -61,7 +66,8 @@ PARAMS = {
         "fit_rho": False,
         "fit_draw_inflation": True,
         "stretch": 1.2,
-        "stretch_mode": "supremacy"
+        "stretch_mode": "supremacy",
+        "draw_boost": 0.0
     },
     "primeira_liga": {
         "xi": 0.0005,
@@ -71,6 +77,7 @@ PARAMS = {
         "fit_rho": True,
         "fit_draw_inflation": False,
         "stretch": 1.2,
-        "stretch_mode": "supremacy"
+        "stretch_mode": "supremacy",
+        "draw_boost": 0.0
     }
 }

@@ -104,3 +104,30 @@ def test_engine_matches_numpy_model_with_stretch(mode):
             assert mu.sum() == pytest.approx(mu0.sum(), abs=1e-9)
         gap_home = mu0[0] - mu0[1] - ref.theta[1]
         assert (mu[0] - mu[1] - ref.theta[1]) == pytest.approx(1.2 * gap_home, abs=1e-9)
+
+
+@pytest.mark.parametrize("draw", ["rho", "both"])
+def test_engine_matches_numpy_model_with_draw_boost(draw):
+    df = _synthetic(seed=11)
+    asof = df.date.max() + pd.Timedelta(days=1)
+    kw = dict(xi=0.001, xg_weight=0.4, fit_rho=True, fit_draw_inflation=draw == "both",
+              stretch=1.2, stretch_mode="supremacy")
+    ref = dc.fit(df, asof, ModelConfig(**kw, draw_boost=0.12))
+    base = dc.fit(df, asof, ModelConfig(**kw))
+    lite_matches = [engine.Match(date=r.date.date(), home=r.home, away=r.away, fthg=r.fthg, ftag=r.ftag,
+                                 hthg=r.hthg, htag=r.htag, hs=r.hs, as_=r.as_, hst=r.hst, ast=r.ast)
+                    for r in df.itertuples()]
+    lite = engine.fit(lite_matches, asof.date(), **kw, draw_boost=0.12)
+    assert ref.delta == pytest.approx(base.delta) and ref.rho == pytest.approx(base.rho)  # fit untouched
+    for h, a in (("T0", "T5"), ("T7", "T2")):
+        P, P0 = ref.score_matrix(h, a), base.score_matrix(h, a)
+        m_ref = all_markets(P, ref.half_share_home, ref.half_share_away)
+        m_lite = engine.all_markets(lite.score_matrix(h, a), lite.s_home, lite.s_away)
+        for k in ("H", "D", "A", "O2.5", "BTTS"):
+            assert m_lite[k] == pytest.approx(m_ref[k], abs=1e-3), k
+        assert np.trace(P) > np.trace(P0)
+        # for one matrix only the normalisation changes off the diagonal, so home/away keep their ratio
+        # (after averaging over rating uncertainty it moves slightly, since each node renormalises)
+        Q, Q0 = ref.score_matrix(h, a, with_uncertainty=False), base.score_matrix(h, a, with_uncertainty=False)
+        assert np.tril(Q, -1).sum() / np.triu(Q, 1).sum() == pytest.approx(
+            np.tril(Q0, -1).sum() / np.triu(Q0, 1).sum(), rel=1e-9)

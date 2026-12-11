@@ -14,5 +14,7 @@
   ],
   "stretch": 1.2,
   "stretch_mode": "supremacy",
-  "stretch_rule": "see reports/stretch.md"
+  "stretch_rule": "see reports/stretch.md",
+  "draw_boost": 0.0,
+  "draw_boost_rule": "see reports/draw.md"
 }

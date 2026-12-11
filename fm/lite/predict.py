@@ -7,11 +7,12 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import asdict, dataclass, field
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 
 from . import data, engine
 from .params import PARAMS
+from .version import VERSION
 
 PICK_CAP = 0.80          # the pick is the most likely market at or below this probability
 VALUE_EDGE = 0.05        # flag a price when model EV >= 5% (backtest: these edges did NOT pay)
@@ -121,7 +122,11 @@ def cached_cards(league: str, cache: Path | None = None) -> tuple[list[Card], di
 
 
 def build_cards(league: str, today: date | None = None, cache: Path | None = None,
-                days_ahead: int = 7) -> tuple[list[Card], dict]:
+                days_ahead: int = 7, now: datetime | None = None) -> tuple[list[Card], dict]:
+    """`now` (UTC) decides which matches have kicked off; by default the real time, or the start of
+    `today` when a date is given."""
+    if now is None:
+        now = datetime.now(timezone.utc) if today is None else datetime.combine(today, time.min, timezone.utc)
     today = today or date.today()
     cache = cache or data.default_cache_dir()
     hist = data.load_history(league, today, cache=cache)
@@ -138,7 +143,7 @@ def build_cards(league: str, today: date | None = None, cache: Path | None = Non
         cards, meta = _fit_cards(league, hist, fixtures, today)
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps({"key": key, "meta": meta, "cards": [asdict(c) for c in cards]}))
-    log_and_settle(cards, hist, cache, today)
+    log_and_settle(cards, hist, cache, today, now)
     return cards, meta
 
 
@@ -176,12 +181,20 @@ def load_log(cache: Path | None = None) -> dict:
     return json.loads(p.read_text()) if p.exists() else {}
 
 
-def log_and_settle(cards: list[Card], hist, cache: Path, today: date) -> dict:
+def kicked_off(c: "Card", today: date, now: datetime) -> bool:
+    """True once the match has started (UTC); without a kick-off time, from the day after."""
+    ko = data.uk_to_utc(date.fromisoformat(c.date), c.time) if c.time else None
+    return ko <= now if ko else c.date < today.isoformat()
+
+
+def log_and_settle(cards: list[Card], hist, cache: Path, today: date, now: datetime | None = None) -> dict:
+    now = now or datetime.now(timezone.utc)
     log = load_log(cache)
-    for c in cards:   # record / refresh only matches that have not started yet
+    for c in cards:   # record / refresh only matches that have not kicked off yet
         k = f"{c.league}|{c.date}|{c.home}|{c.away}"
-        if c.date >= today.isoformat() and (k not in log or log[k].get("hit") is None):
+        if not kicked_off(c, today, now) and (k not in log or log[k].get("hit") is None):
             log[k] = {"league": c.league, "date": c.date, "time": c.time, "home": c.home, "away": c.away,
+                      "v": VERSION, "saved": now.strftime("%Y-%m-%dT%H:%MZ"),
                       "pick_key": c.pick_key, "pick": c.pick_label, "p": round(c.pick_p, 4),
                       "odds": c.pick_odds, "hit": None, "score": None,
                       "pH": round(c.p_home, 4), "pD": round(c.p_draw, 4), "pA": round(c.p_away, 4),

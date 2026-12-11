@@ -20,6 +20,8 @@ from pathlib import Path
 from .predict import PICK_MARKETS, VALUE_EDGE, load_log
 
 BACKTEST_FILE = Path(__file__).with_name("backtest_record.csv.gz")
+GAP_FLAG = 0.10   # model and bookmaker differ by this much on home, draw or away: "check team news"
+OUTCOME_NAMES = {"H": "home win", "D": "draw", "A": "away win"}
 FIELDS = ["league", "season", "date", "home", "away", "pH", "pD", "pA", "pO25", "pick_key", "pick_p",
           "oH", "oD", "oA", "oO", "oU", "fthg", "ftag", "hthg", "htag"]
 _NUM = {"pH", "pD", "pA", "pO25", "pick_p", "oH", "oD", "oA", "oO", "oU", "fthg", "ftag", "hthg", "htag"}
@@ -38,6 +40,7 @@ def _f(v):
 def _row(d: dict, source: str) -> dict:
     r = {k: (_f(d.get(k)) if k in _NUM else d.get(k)) for k in FIELDS}
     r["source"] = source
+    r["v"] = d.get("v")                       # live only: app version that saved it (None = before 0.5.0)
     if r["pick_p"] is None:
         r["pick_p"] = _f(d.get("p"))          # live log stores the pick probability as "p"
     if r["pick_key"] in PICK_MARKETS and None not in (r["fthg"], r["ftag"], r["hthg"], r["htag"]):
@@ -76,10 +79,13 @@ def write_backtest(rows: list[dict], path: Path = BACKTEST_FILE) -> None:
 
 # ------------------------------------------------------------------------------------- filters
 def select(rows: list[dict], league: str | None = None, period: str = "all",
-           today: date | None = None) -> list[dict]:
-    """period: 'all', '7d', '30d', '90d', or a season like '2024/25'."""
+           today: date | None = None, version: str = "all") -> list[dict]:
+    """period: 'all', '7d', '30d', '90d', or a season like '2024/25'. version: 'all', a version
+    like '0.5.0', or 'old' for live entries saved before versions were recorded."""
     today = today or date.today()
     out = [r for r in rows if league in (None, "all") or r["league"] == league]
+    if version != "all":
+        out = [r for r in out if (r.get("v") or "old") == version]
     if period.endswith("d") and period[:-1].isdigit():
         since = (today - timedelta(days=int(period[:-1]))).isoformat()
         out = [r for r in out if r["date"] >= since]
@@ -105,6 +111,19 @@ def devig(*odds: float) -> list[float]:
     inv = [1 / o for o in odds]
     s = sum(inv)
     return [x / s for x in inv]
+
+
+def book_probs(oH, oD, oA) -> list[float] | None:
+    """Bookmaker home/draw/away probabilities with the margin removed, or None without three prices."""
+    if not all(isinstance(o, (int, float)) and o > 1 for o in (oH, oD, oA)):
+        return None
+    return devig(oH, oD, oA)
+
+
+def biggest_gap(model: list[float], book: list[float]) -> tuple[float, str]:
+    """Largest model-minus-bookmaker difference over home/draw/away, signed, with its outcome."""
+    k = max(range(3), key=lambda i: abs(model[i] - book[i]))
+    return model[k] - book[k], "HDA"[k]
 
 
 def value_bets(r: dict) -> list[tuple[str, float, float, bool]]:
@@ -145,6 +164,13 @@ def summarize(rows: list[dict]) -> dict:
     vs_book = {"n": len(both), "rps_model": (sum(rm) / len(rm)) if rm else None,
                "rps_book": (sum(rb) / len(rb)) if rb else None,
                "model_closer": (closer / len(both)) if both else None}
+    # 1b. the matches where they disagree by GAP_FLAG or more on one outcome
+    big = [i for i, r in enumerate(both)
+           if abs(biggest_gap([r["pH"], r["pD"], r["pA"]], devig(r["oH"], r["oD"], r["oA"]))[0]) >= GAP_FLAG]
+    disagree = {"n": len(big), "share": (len(big) / len(both)) if both else None,
+                "rps_model": (sum(rm[i] for i in big) / len(big)) if big else None,
+                "rps_book": (sum(rb[i] for i in big) / len(big)) if big else None,
+                "model_closer": (sum(rm[i] < rb[i] for i in big) / len(big)) if big else None}
     # 2. betting every value flag at the listed odds, 1 unit each
     pnl = [(o - 1) if won else -1.0 for r in settled for _, o, _, won in value_bets(r)]
     ci = _ci90(pnl)
@@ -164,7 +190,8 @@ def summarize(rows: list[dict]) -> dict:
         res = _result(r)
         pairs += [(r["pH"], res == "H"), (r["pD"], res == "D"), (r["pA"], res == "A")]
     cal = _bands(pairs, [0, .1, .2, .3, .4, .5, .6, .7, 1.0001])
-    return {"n": len(rows), "settled": len(settled), "vs_book": vs_book, "bets": bets, "picks": picks,
+    return {"n": len(rows), "settled": len(settled), "vs_book": vs_book, "disagree": disagree, "bets": bets,
+            "picks": picks,
             "calibration": cal}
 
 
@@ -181,6 +208,13 @@ def _bands(pairs, edges) -> list[dict]:
 def pick_label(r: dict) -> str:
     k = r.get("pick_key")
     return PICK_MARKETS[k][0].format(home=r["home"], away=r["away"]) if k in PICK_MARKETS else (k or "")
+
+
+def versions(rows: list[dict]) -> list[str]:
+    """Versions present in live rows, newest first; 'old' for entries without one."""
+    def key(v):
+        return tuple(int(x) for x in v.split(".")) if v != "old" else (-1,)
+    return sorted({r.get("v") or "old" for r in rows}, key=key, reverse=True)
 
 
 def seasons(rows: list[dict]) -> list[str]:

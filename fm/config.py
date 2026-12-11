@@ -46,6 +46,8 @@ class ModelConfig:
     stretch: float = 1.0          # stretches team ratings at prediction time (>1 counters ridge shrinkage)
     stretch_mode: str = "all"     # "all": every rating; "supremacy": only the home-minus-away strength gap,
                                   # so the expected total (log lambda_h + log lambda_a) is unchanged
+    draw_boost: float = 0.0       # extra draw weight at prediction time: every draw scoreline x (1 + draw_boost),
+                                  # then renormalised; acts on top of the fitted rho/delta
 
     def as_dict(self) -> dict:
         return asdict(self)

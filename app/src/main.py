@@ -5,12 +5,14 @@ CLI uses (fm/lite), so a phone and a PC given the same data show the same
 numbers. Data comes from football-data.co.uk and is cached on the device.
 
 Two screens:
-- Matches: all leagues, Today / Tomorrow / 7 days, kick-off in your own time zone.
+- Matches: all leagues, Today / Tomorrow / 7 days, kick-off in your own time zone,
+  the model next to Bet365 (margin removed), big disagreements marked.
 - Track record: model vs bookmaker first, then the picks, then whether the
   percentages come true, then every match. Backtest and live are kept apart.
 """
 from __future__ import annotations
 
+import functools
 import sys
 import threading
 import traceback
@@ -26,7 +28,7 @@ except ImportError:  # running from a repo checkout: `flet run app/src/main.py`
     from fm.lite import data, predict, record
 
 HOME_C, DRAW_C, AWAY_C = "#257de0", "#9a9a9a", "#f47230"
-GOOD_C, BAD_C = "#2e9d5b", "#d0453b"
+GOOD_C, BAD_C, WARN_C = "#2e9d5b", "#d0453b", "#c98a00"
 MUTED = ft.Colors.GREY_600
 LEAGUE_NAMES = {k: v[1] for k, v in data.LEAGUES.items()}
 PAGE_SIZE = 100
@@ -43,6 +45,50 @@ def kickoff(c: "predict.Card") -> datetime:
 
 
 # ------------------------------------------------------------------------------- matches
+def card_book(c: "predict.Card") -> list[float] | None:
+    """Bet365's home/draw/away probabilities for this match, margin removed."""
+    return record.book_probs(c.odds.get("oH"), c.odds.get("oD"), c.odds.get("oA"))
+
+
+def card_gap(c: "predict.Card") -> tuple[float, str] | None:
+    book = card_book(c)
+    return record.biggest_gap([c.p_home, c.p_draw, c.p_away], book) if book else None
+
+
+@functools.lru_cache(maxsize=1)
+def backtest_book_closer() -> float | None:
+    """Share of big model-vs-bookmaker disagreements in the backtest where the bookmaker was closer."""
+    try:
+        d = record.summarize(record.load_backtest())["disagree"]
+        return 1 - d["model_closer"] if d["model_closer"] is not None else None
+    except Exception:
+        return None
+
+
+def book_rows(c: "predict.Card") -> list[ft.Control]:
+    book = card_book(c)
+    if not book:
+        return []
+    out: list[ft.Control] = [ft.Row([
+        ft.Text(f"Bet365 {pct(book[0])}", size=11, color=MUTED, expand=True),
+        ft.Text(pct(book[1]), size=11, color=MUTED, text_align=ft.TextAlign.CENTER, expand=True),
+        ft.Text(pct(book[2]), size=11, color=MUTED, text_align=ft.TextAlign.END, expand=True),
+    ])]
+    gap, k = record.biggest_gap([c.p_home, c.p_draw, c.p_away], book)
+    if abs(gap) >= record.GAP_FLAG:
+        who = {"H": c.home, "D": "the draw", "A": c.away}[k]
+        closer = backtest_book_closer()
+        hist = (f" In the backtest Bet365 was closer in {pct(closer)} of matches like this."
+                if closer is not None else "")
+        out.append(ft.Container(
+            content=ft.Text(f"Model {'higher' if gap > 0 else 'lower'} than Bet365 on {who} by "
+                            f"{abs(gap) * 100:.0f} points – check team news (injuries, suspensions, "
+                            f"rotation).{hist}", size=12),
+            padding=ft.Padding.symmetric(horizontal=10, vertical=6), border_radius=8,
+            bgcolor=ft.Colors.with_opacity(0.15, WARN_C)))
+    return out
+
+
 def prob_bar(c: "predict.Card") -> ft.Control:
     """Stacked 1X2 bar with a 2px gap between segments; numbers are printed underneath."""
     segs = []
@@ -67,6 +113,7 @@ def card_view(c: "predict.Card", now: datetime | None = None, show_day: bool = F
         ft.Text(head, size=12, color=MUTED),
         ft.Text(f"{c.home}  v  {c.away}", size=16, weight=ft.FontWeight.BOLD),
         prob_bar(c),
+        *book_rows(c),
         ft.Text(f"Expected goals {c.xg_home:.2f} – {c.xg_away:.2f} · likeliest score {c.top_score} · "
                 f"home-win 80% band {pct(band['H_lo'])}–{pct(band['H_hi'])}", size=12, color=MUTED),
         ft.Container(
@@ -76,10 +123,6 @@ def card_view(c: "predict.Card", now: datetime | None = None, show_day: bool = F
     ]
     if c.promoted:
         rows.append(ft.Text(f"Promoted: {', '.join(c.promoted)} – ratings less certain", size=12, color=MUTED))
-    if c.values:
-        flags = " · ".join(f"{v['market']} @ {v['odds']:.2f} ({v['edge'] * 100:+.0f}%)" for v in c.values)
-        rows.append(ft.Text(f"Model vs odds: {flags}. Not a betting signal – see Track record.",
-                            size=11, color=MUTED))
     return ft.Card(content=ft.Container(content=ft.Column(rows, spacing=8), padding=14))
 
 
@@ -97,6 +140,8 @@ def select_cards(cards_by_league: dict, day: str, league: str, sort: str,
                 out.append(c)
     if sort == "favourite":
         return sorted(out, key=lambda c: -max(c.p_home, c.p_draw, c.p_away))
+    if sort == "gap":   # biggest disagreement with the bookmaker first; matches without odds last
+        return sorted(out, key=lambda c: -abs(g[0]) if (g := card_gap(c)) else 1.0)
     return sorted(out, key=lambda c: (kickoff(c), c.league, c.home))
 
 
@@ -146,7 +191,7 @@ def band_rows(bands: list[dict]) -> list[ft.Control]:
 
 
 def summary_sections(s: dict, source: str) -> list[ft.Control]:
-    vb, bets, picks = s["vs_book"], s["bets"], s["picks"]
+    vb, picks = s["vs_book"], s["picks"]
     out: list[ft.Control] = []
     # 1. bookmaker comparison first
     if vb["n"]:
@@ -160,14 +205,19 @@ def summary_sections(s: dict, source: str) -> list[ft.Control]:
                     f"model {vb['rps_model']:.4f} · bookmaker {vb['rps_book']:.4f} (Bet365, margin removed). "
                     f"The model was closer in {pct(vb['model_closer'])} of matches.", size=12),
         ]
-        if bets["n"]:
-            ci = (f" (90% range {bets['roi_lo']:+.1%} to {bets['roi_hi']:+.1%})"
-                  if bets["roi_lo"] is not None else "")
-            rows.append(ft.Text(
-                f"Betting every 'model vs odds' flag at those odds, 1 unit each: {bets['n']:,} bets, "
-                f"{bets['profit']:+,.0f} units, return {bets['roi']:+.1%}{ci}.",
-                size=12, color=GOOD_C if bets["roi"] > 0 else BAD_C))
         out.append(_section("Model vs bookmaker", rows))
+        dg = s.get("disagree") or {}
+        if dg.get("n"):
+            book_better = dg["rps_book"] < dg["rps_model"]
+            out.append(_section("When they disagree", [
+                ft.Text(f"In {dg['n']:,} matches ({pct(dg['share'])}) the model and Bet365 differed by "
+                        f"{record.GAP_FLAG * 100:.0f} points or more on the home win, draw or away win. "
+                        f"Bet365 was closer in {pct(1 - dg['model_closer'])} of them "
+                        f"(error: model {dg['rps_model']:.4f} · Bet365 {dg['rps_book']:.4f}).",
+                        size=12, color=BAD_C if book_better else GOOD_C),
+                ft.Text("So a big gap usually means the model is missing something – often team news – "
+                        "rather than the bookmaker being wrong. The match cards mark these matches.", size=11, color=MUTED),
+            ]))
     else:
         out.append(_section("Model vs bookmaker", [ft.Text(
             "No settled matches with odds yet." if source == "live" else "No matches for this filter.",
@@ -201,7 +251,9 @@ def record_row(r: dict) -> ft.Control:
         ft.Column([
             ft.Text(f"{r['home']} v {r['away']}  {score}", size=13, weight=ft.FontWeight.W_500),
             ft.Text(f"{r['date']} · {LEAGUE_NAMES.get(r['league'], r['league'])} · "
-                    f"pick {record.pick_label(r)} {pct(r['pick_p'])}" + (f" · {probs}" if probs else ""),
+                    f"pick {record.pick_label(r)} {pct(r['pick_p'])}" + (f" · {probs}" if probs else "")
+                    + (f" · saved by v{r['v']}" if r.get("v") else
+                       " · saved before 0.5.0" if r.get("source") == "live" else ""),
                     size=11, color=MUTED),
         ], spacing=1, expand=True),
     ], vertical_alignment=ft.CrossAxisAlignment.START)
@@ -213,7 +265,8 @@ def main(page: ft.Page) -> None:
     page.theme_mode = ft.ThemeMode.SYSTEM
     page.padding = 12
     st = {"tab": 0, "day": "today", "league": "all", "sort": "time",
-          "src": "backtest", "rleague": "all", "period": "all", "show": "all", "limit": PAGE_SIZE}
+          "src": "backtest", "rleague": "all", "period": "all", "version": "all", "show": "all",
+          "limit": PAGE_SIZE}
     cards_by_league: dict = {}
     rec_cache: dict = {}
     lock = threading.Lock()
@@ -247,7 +300,8 @@ def main(page: ft.Page) -> None:
                             options=league_options("All leagues"))
     sort_dd = ft.Dropdown(value="time", dense=True, width=170, on_select=on_sort, options=[
         ft.DropdownOption(key="time", text="By kick-off"),
-        ft.DropdownOption(key="favourite", text="Favourite first")])
+        ft.DropdownOption(key="favourite", text="Favourite first"),
+        ft.DropdownOption(key="gap", text="Biggest gap vs Bet365")])
     matches_bar = ft.Column([day_seg, ft.Row([league_dd, sort_dd], spacing=8, wrap=True, run_spacing=8)],
                             spacing=8)
 
@@ -278,9 +332,20 @@ def main(page: ft.Page) -> None:
         return [ft.DropdownOption(key=k, text=t) for k, t in
                 (("all", "All time"), ("7d", "Last 7 days"), ("30d", "Last 30 days"), ("90d", "Last 90 days"))]
 
+    def version_options() -> list:
+        return [ft.DropdownOption(key="all", text="All versions")] + [
+            ft.DropdownOption(key=v, text=f"v{v}" if v != "old" else "Before 0.5.0")
+            for v in record.versions(rec_rows())]
+
     def on_src(e) -> None:
-        st["src"], st["period"], st["limit"] = e.control.selected[0], "all", PAGE_SIZE
+        st["src"], st["period"], st["version"], st["limit"] = e.control.selected[0], "all", "all", PAGE_SIZE
         period_dd.options, period_dd.value = period_options(), "all"
+        version_dd.visible = st["src"] == "live"
+        version_dd.options, version_dd.value = (version_options() if version_dd.visible else []), "all"
+        render()
+
+    def on_version(e) -> None:
+        st["version"], st["limit"] = e.control.value, PAGE_SIZE
         render()
 
     def on_rleague(e) -> None:
@@ -310,11 +375,14 @@ def main(page: ft.Page) -> None:
         selected=["all"], show_selected_icon=False, on_change=on_show,
         segments=[ft.Segment(value="all", label="All"), ft.Segment(value="hit", label="Hits"),
                   ft.Segment(value="miss", label="Misses")])
-    record_bar = ft.Column([src_seg, ft.Row([rleague_dd, period_dd], spacing=8, wrap=True, run_spacing=8)],
+    version_dd = ft.Dropdown(value="all", dense=True, width=170, on_select=on_version, options=[],
+                             visible=False)
+    record_bar = ft.Column([src_seg, ft.Row([rleague_dd, period_dd, version_dd], spacing=8, wrap=True,
+                                            run_spacing=8)],
                            spacing=8)
 
     def render_record() -> None:
-        rows = record.select(rec_rows(), st["rleague"], st["period"])
+        rows = record.select(rec_rows(), st["rleague"], st["period"], version=st.get("version", "all"))
         s = record.summarize(rows)
         if st["src"] == "backtest":
             intro = ("Backtest: each prediction was made by the full model using only data from before that "
@@ -322,7 +390,9 @@ def main(page: ft.Page) -> None:
                      "never used for tuning.")
         else:
             intro = ("Live: predictions this device saved before kick-off, checked against the results. "
-                     "Only matches shown while the app was open before kick-off are included.")
+                     "The app saves every upcoming match each time it updates, so open it at least once "
+                     "between the fixtures appearing (for weekend matches, Friday around midday UK time) "
+                     "and kick-off. Results arrive a day or two after the matches.")
         listed = sorted((r for r in rows if st["show"] == "all" or
                          (r["hit"] is not None and r["hit"] == (st["show"] == "hit"))),
                         key=lambda r: (r["date"], r["home"]), reverse=True)
