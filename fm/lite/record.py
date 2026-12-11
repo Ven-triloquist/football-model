@@ -40,6 +40,7 @@ def _f(v):
 def _row(d: dict, source: str) -> dict:
     r = {k: (_f(d.get(k)) if k in _NUM else d.get(k)) for k in FIELDS}
     r["source"] = source
+    r["v"] = d.get("v")                       # live only: app version that saved it (None = before 0.5.0)
     if r["pick_p"] is None:
         r["pick_p"] = _f(d.get("p"))          # live log stores the pick probability as "p"
     if r["pick_key"] in PICK_MARKETS and None not in (r["fthg"], r["ftag"], r["hthg"], r["htag"]):
@@ -78,10 +79,13 @@ def write_backtest(rows: list[dict], path: Path = BACKTEST_FILE) -> None:
 
 # ------------------------------------------------------------------------------------- filters
 def select(rows: list[dict], league: str | None = None, period: str = "all",
-           today: date | None = None) -> list[dict]:
-    """period: 'all', '7d', '30d', '90d', or a season like '2024/25'."""
+           today: date | None = None, version: str = "all") -> list[dict]:
+    """period: 'all', '7d', '30d', '90d', or a season like '2024/25'. version: 'all', a version
+    like '0.5.0', or 'old' for live entries saved before versions were recorded."""
     today = today or date.today()
     out = [r for r in rows if league in (None, "all") or r["league"] == league]
+    if version != "all":
+        out = [r for r in out if (r.get("v") or "old") == version]
     if period.endswith("d") and period[:-1].isdigit():
         since = (today - timedelta(days=int(period[:-1]))).isoformat()
         out = [r for r in out if r["date"] >= since]
@@ -204,6 +208,13 @@ def _bands(pairs, edges) -> list[dict]:
 def pick_label(r: dict) -> str:
     k = r.get("pick_key")
     return PICK_MARKETS[k][0].format(home=r["home"], away=r["away"]) if k in PICK_MARKETS else (k or "")
+
+
+def versions(rows: list[dict]) -> list[str]:
+    """Versions present in live rows, newest first; 'old' for entries without one."""
+    def key(v):
+        return tuple(int(x) for x in v.split(".")) if v != "old" else (-1,)
+    return sorted({r.get("v") or "old" for r in rows}, key=key, reverse=True)
 
 
 def seasons(rows: list[dict]) -> list[str]:

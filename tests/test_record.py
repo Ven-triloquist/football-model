@@ -120,3 +120,31 @@ def test_disagreements_are_counted_and_scored():
     assert record.book_probs(2.0, None, 4.0) is None
     gap, k = record.biggest_gap([0.35, 0.28, 0.37], record.devig(2.0, 3.5, 4.0))
     assert k == "H" and gap < -record.GAP_FLAG     # home: 35% vs 48.3% is the larger of the two gaps
+
+
+def test_version_matches_the_app_build():
+    import tomllib
+    from pathlib import Path
+    from fm.lite.version import VERSION
+    toml = tomllib.loads((Path(__file__).parents[1] / "app" / "pyproject.toml").read_text())
+    assert toml["project"]["version"] == VERSION
+
+
+def test_log_saves_version_and_stops_at_kick_off(monkeypatch, tmp_path):
+    from datetime import datetime, timezone
+    from fm.lite.version import VERSION
+    today = date(2026, 12, 12)                       # fixture: 2026-12-13 15:00 UK = 15:00 UTC
+    hist, fx = _synthetic_league(today)
+    monkeypatch.setattr(data, "load_history", lambda *a, **k: list(hist))
+    monkeypatch.setattr(data, "load_fixtures", lambda *a, **k: list(fx))
+    before = datetime(2026, 12, 13, 14, 59, tzinfo=timezone.utc)
+    predict.build_cards("eredivisie", today, cache=tmp_path, now=before)
+    e = next(iter(predict.load_log(tmp_path).values()))
+    assert e["v"] == VERSION and e["saved"] == "2026-12-13T14:59Z"
+    fx[0].odds = {**fx[0].odds, "o_h": 1.5}          # new prices after kick-off must not overwrite it
+    predict.build_cards("eredivisie", today, cache=tmp_path,
+                        now=datetime(2026, 12, 13, 15, 1, tzinfo=timezone.utc))
+    assert next(iter(predict.load_log(tmp_path).values()))["oH"] == 2.1
+    rows = record.load_live(tmp_path)
+    assert rows[0]["v"] == VERSION and record.versions(rows) == [VERSION]
+    assert record.select(rows, version="old") == [] and len(record.select(rows, version=VERSION)) == 1

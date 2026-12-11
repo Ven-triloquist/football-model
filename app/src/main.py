@@ -251,7 +251,9 @@ def record_row(r: dict) -> ft.Control:
         ft.Column([
             ft.Text(f"{r['home']} v {r['away']}  {score}", size=13, weight=ft.FontWeight.W_500),
             ft.Text(f"{r['date']} · {LEAGUE_NAMES.get(r['league'], r['league'])} · "
-                    f"pick {record.pick_label(r)} {pct(r['pick_p'])}" + (f" · {probs}" if probs else ""),
+                    f"pick {record.pick_label(r)} {pct(r['pick_p'])}" + (f" · {probs}" if probs else "")
+                    + (f" · saved by v{r['v']}" if r.get("v") else
+                       " · saved before 0.5.0" if r.get("source") == "live" else ""),
                     size=11, color=MUTED),
         ], spacing=1, expand=True),
     ], vertical_alignment=ft.CrossAxisAlignment.START)
@@ -263,7 +265,8 @@ def main(page: ft.Page) -> None:
     page.theme_mode = ft.ThemeMode.SYSTEM
     page.padding = 12
     st = {"tab": 0, "day": "today", "league": "all", "sort": "time",
-          "src": "backtest", "rleague": "all", "period": "all", "show": "all", "limit": PAGE_SIZE}
+          "src": "backtest", "rleague": "all", "period": "all", "version": "all", "show": "all",
+          "limit": PAGE_SIZE}
     cards_by_league: dict = {}
     rec_cache: dict = {}
     lock = threading.Lock()
@@ -329,9 +332,20 @@ def main(page: ft.Page) -> None:
         return [ft.DropdownOption(key=k, text=t) for k, t in
                 (("all", "All time"), ("7d", "Last 7 days"), ("30d", "Last 30 days"), ("90d", "Last 90 days"))]
 
+    def version_options() -> list:
+        return [ft.DropdownOption(key="all", text="All versions")] + [
+            ft.DropdownOption(key=v, text=f"v{v}" if v != "old" else "Before 0.5.0")
+            for v in record.versions(rec_rows())]
+
     def on_src(e) -> None:
-        st["src"], st["period"], st["limit"] = e.control.selected[0], "all", PAGE_SIZE
+        st["src"], st["period"], st["version"], st["limit"] = e.control.selected[0], "all", "all", PAGE_SIZE
         period_dd.options, period_dd.value = period_options(), "all"
+        version_dd.visible = st["src"] == "live"
+        version_dd.options, version_dd.value = (version_options() if version_dd.visible else []), "all"
+        render()
+
+    def on_version(e) -> None:
+        st["version"], st["limit"] = e.control.value, PAGE_SIZE
         render()
 
     def on_rleague(e) -> None:
@@ -361,11 +375,14 @@ def main(page: ft.Page) -> None:
         selected=["all"], show_selected_icon=False, on_change=on_show,
         segments=[ft.Segment(value="all", label="All"), ft.Segment(value="hit", label="Hits"),
                   ft.Segment(value="miss", label="Misses")])
-    record_bar = ft.Column([src_seg, ft.Row([rleague_dd, period_dd], spacing=8, wrap=True, run_spacing=8)],
+    version_dd = ft.Dropdown(value="all", dense=True, width=170, on_select=on_version, options=[],
+                             visible=False)
+    record_bar = ft.Column([src_seg, ft.Row([rleague_dd, period_dd, version_dd], spacing=8, wrap=True,
+                                            run_spacing=8)],
                            spacing=8)
 
     def render_record() -> None:
-        rows = record.select(rec_rows(), st["rleague"], st["period"])
+        rows = record.select(rec_rows(), st["rleague"], st["period"], version=st.get("version", "all"))
         s = record.summarize(rows)
         if st["src"] == "backtest":
             intro = ("Backtest: each prediction was made by the full model using only data from before that "
@@ -373,7 +390,9 @@ def main(page: ft.Page) -> None:
                      "never used for tuning.")
         else:
             intro = ("Live: predictions this device saved before kick-off, checked against the results. "
-                     "Only matches shown while the app was open before kick-off are included.")
+                     "The app saves every upcoming match each time it updates, so open it at least once "
+                     "between the fixtures appearing (for weekend matches, Friday around midday UK time) "
+                     "and kick-off. Results arrive a day or two after the matches.")
         listed = sorted((r for r in rows if st["show"] == "all" or
                          (r["hit"] is not None and r["hit"] == (st["show"] == "hit"))),
                         key=lambda r: (r["date"], r["home"]), reverse=True)

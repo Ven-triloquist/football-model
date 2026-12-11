@@ -14,6 +14,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from .engine import Match
+from .version import VERSION
 
 BASE = "https://football-data.co.uk"   # www. only redirects here
 LEAGUES = {  # key: (football-data division code, display name)
@@ -166,7 +167,7 @@ def _learn_intermediates(host: str, port: int = 443) -> bool:
 
 
 def _download(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "football-model/0.5.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": f"football-model/{VERSION}"})
     last = None
     for attempt in range(2):
         for ctx in _ssl_contexts():

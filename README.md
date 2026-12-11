@@ -45,7 +45,11 @@ The apps have two screens:
   * *Backtest*: every test-season prediction (2020/21 onward, about 15,000 matches) bundled with the app
     (`fm/lite/backtest_record.csv.gz`, written by `python -m fm export-record`), scored with the app's own
     pick rule.
-  * *Live*: the predictions this device saved before kick-off.
+  * *Live*: the predictions this device saved before kick-off, each marked with the app version that saved
+    it (entries from before 0.5.0 are grouped as such). The app saves every upcoming match each time it
+    updates and stops updating an entry at kick-off. football-data.co.uk publishes the weekend's fixtures
+    on Friday around midday UK time and the weekend's results on Monday night (seen in December 2026), so
+    open the app once between Friday midday and the first kick-off, and again from Tuesday.
 
   Both show, in this order: model vs bookmaker (RPS against Bet365 with the margin removed), the matches where the two disagreed by 10+ points, the picks (hit rate vs claimed, by band), whether the
   home/draw/away percentages come true, then every match with filters for league, period and hits/misses.
