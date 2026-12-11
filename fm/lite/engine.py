@@ -16,7 +16,8 @@ from datetime import date
 
 # Settings chosen on validation seasons 2016/17-2019/20 (reports/eredivisie/best_config.json)
 DEFAULTS = dict(xi=0.001, window_days=1095, prior_sd=0.35, promoted_att=-0.20, promoted_def=0.15,
-                xg_weight=0.4, max_goals=10, fit_rho=True, fit_draw_inflation=False)
+                xg_weight=0.4, max_goals=10, fit_rho=True, fit_draw_inflation=False, stretch=1.0,
+                stretch_mode="all")
 
 GH_X = [-3.7504397177257425, -2.366759410734541, -1.1544053947399682, 0.0,
         1.1544053947399682, 2.366759410734541, 3.7504397177257425]
@@ -117,6 +118,8 @@ class LiteModel:
     G: int
     n_train: int
     delta: float = 0.0
+    stretch: float = 1.0      # stretches team ratings at prediction time, as in the numpy model
+    stretch_mode: str = "all"
 
     def _x(self, home: str, away: str):
         n, ix = len(self.teams), {t: i for i, t in enumerate(self.teams)}
@@ -126,7 +129,14 @@ class LiteModel:
         xh[1] = 1.0
         xh[2 + ix[home]] = 1.0; xh[2 + n + ix[away]] = 1.0
         xa[2 + ix[away]] = 1.0; xa[2 + n + ix[home]] = 1.0
-        return xh, xa
+        k = self.stretch
+        if k == 1.0:
+            return xh, xa
+        if self.stretch_mode == "supremacy":   # stretch only the strength gap; expected total unchanged
+            th = [(a + b + k * (a - b)) / 2 for a, b in zip(xh[2:], xa[2:])]
+            ta = [(a + b - k * (a - b)) / 2 for a, b in zip(xh[2:], xa[2:])]
+            return xh[:2] + th, xa[:2] + ta
+        return xh[:2] + [v * k for v in xh[2:]], xa[:2] + [v * k for v in xa[2:]]
 
     def log_rates(self, home: str, away: str):
         """Mean (mh, ma) and covariance (vh, va, cov) of the log scoring rates."""
@@ -323,7 +333,7 @@ def fit(matches: list[Match], asof: date, extra_teams=(), promoted=frozenset(), 
             num_h += w * m.hthg; den_h += w * m.fthg; num_a += w * m.htag; den_a += w * m.ftag
     s_h = num_h / den_h if den_h else 0.44
     s_a = num_a / den_a if den_a else 0.44
-    return LiteModel(teams, theta, L, rho, s_h, s_a, G, len(tr), delta)
+    return LiteModel(teams, theta, L, rho, s_h, s_a, G, len(tr), delta, cfg["stretch"], cfg["stretch_mode"])
 
 
 # --------------------------------------------------------------------------- markets

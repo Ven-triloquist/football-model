@@ -11,5 +11,8 @@
     "2017/18",
     "2018/19",
     "2019/20"
-  ]
+  ],
+  "stretch": 1.2,
+  "stretch_mode": "supremacy",
+  "stretch_rule": "see reports/stretch.md"
 }

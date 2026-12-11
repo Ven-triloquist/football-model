@@ -103,22 +103,31 @@ Local desktop run without building: `pip install flet==1.1.4 && flet run app/src
 
 | League | RPS model | RPS close | O/U 2.5 log-loss model | O/U close | Value-bet ROI (90% CI) | CLV |
 |---|---|---|---|---|---|---|
-| Eredivisie | 0.1945 | **0.1860** | 0.6677 | **0.6554** | −8% (−14%, −2%) | −5.0% |
-| Premier League | 0.2046 | **0.1971** | 0.6808 | **0.6756** | −2% (−7%, +3%) | −5.2% |
-| La Liga | 0.1982 | **0.1914** | 0.6767 | **0.6650** | −12% (−18%, −6%) | −5.2% |
-| Bundesliga | 0.2039 | **0.1970** | 0.6559 | **0.6442** | −12% (−18%, −6%) | −4.5% |
-| Serie A | 0.1957 | **0.1890** | 0.6873 | **0.6808** | −5% (−10%, 0%) | −4.3% |
-| Ligue 1 | 0.2090 | **0.2019** | 0.6849 | **0.6719** | −6% (−12%, −1%) | −4.4% |
-| Primeira Liga | 0.1864 | **0.1788** | 0.6819 | **0.6703** | −8% (−14%, −3%) | −6.3% |
+| Eredivisie | 0.1952 | **0.1860** | 0.6686 | **0.6554** | −10% (−16%, −5%) | −4.9% |
+| Premier League | 0.2046 | **0.1971** | 0.6818 | **0.6756** | −4% (−9%, +1%) | −5.3% |
+| La Liga | 0.1973 | **0.1914** | 0.6761 | **0.6650** | −12% (−18%, −7%) | −5.2% |
+| Bundesliga | 0.2033 | **0.1970** | 0.6565 | **0.6442** | −12% (−18%, −6%) | −4.4% |
+| Serie A | 0.1939 | **0.1890** | 0.6881 | **0.6808** | −4% (−11%, +2%) | −4.2% |
+| Ligue 1 | 0.2078 | **0.2019** | 0.6849 | **0.6719** | −11% (−16%, −4%) | −4.7% |
+| Primeira Liga | 0.1842 | **0.1788** | 0.6810 | **0.6703** | −12% (−18%, −6%) | −6.6% |
 
-* **Same picture in every league.** The model is behind the closing price by 0.007–0.009 RPS everywhere.
+* **Same picture in every league.** The model is behind the closing price by 0.005–0.009 RPS everywhere.
   No league has a market the model can beat. Value bets lose in all seven, with negative CLV in all seven.
-  The Premier League's −2% is the least bad, but its CLV is −5% like the rest, so that is luck, not edge.
+  The Premier League and Serie A (−4%) are the least bad, but their CLV is −4 to −5% like the rest, so that
+  is luck, not edge.
 * **The probabilities are trustworthy as probabilities.** Median calibration error is 1–3% across 22 markets.
-  The "most likely pick" claims 81–83% and hits 80–84% in every league.
+  The "most likely pick" claims 80–83% and hits 80–84% in every league.
 * **Blending:** in six leagues the validation-optimal model weight on top of the pre-match odds is 0.
   In the Eredivisie it was 0.3, which then made test RPS worse (0.1879 → 0.1890).
-* **Draws are under-predicted** in five of seven leagues (worst: Eredivisie 22.6% vs 24.6%, Primeira 22.9% vs 24.7%).
+* **Rating stretch (0.4.0).** The ridge prior shrank team ratings too far: "60–70%" home/draw/away
+  calls happened 70.5% of the time. Every league now widens the strength gap between the two teams by 1.2
+  at prediction time, leaving the expected total goals unchanged (`stretch_mode: supremacy`). Both the mode
+  and the 1.2 were chosen on the validation seasons by a rule fixed beforehand (`python -m fm stretch`,
+  [reports/stretch.md](reports/stretch.md)). On test: RPS 0.1991 → 0.1982 over all leagues (better in five,
+  equal in the Premier League, Eredivisie 0.1945 → 0.1952); O/U 2.5 log-loss 0.6771 → 0.6773; "60–70%" now
+  happens 66.9%, "70%+" 77.8% against 78.0% claimed. Value bets still lose in every league.
+* **Draws are under-predicted** in every league but La Liga, a little more so since the stretch
+  (Eredivisie 21.4% vs 24.6%, Primeira 21.9% vs 24.7%). That is the next weakness to work on.
 * **Settings differ by league, but mostly within noise.** Validation RPS is flat across the top settings
   (the best eight Eredivisie settings span 0.0005 RPS), so the per-league choices
   (decay 0.0005–0.0035, xG weight 0–0.7, rho vs draw inflation) should not be read as real league traits.

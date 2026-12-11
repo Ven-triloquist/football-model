@@ -83,6 +83,25 @@ def dc_matrix(lh: np.ndarray, la: np.ndarray, rho: float, delta: float, G: int) 
     return M
 
 
+def stretch_design(xh: np.ndarray, xa: np.ndarray, k: float, mode: str) -> tuple[np.ndarray, np.ndarray]:
+    """Stretch the team part of the design vectors; mean and covariance follow since both are linear in x.
+
+    all:       every rating x k.
+    supremacy: only the gap. With s = xh + xa and d = xh - xa (team part), xh' = (s + k d)/2 and
+               xa' = (s - k d)/2, so log lambda_h + log lambda_a is unchanged and the difference is
+               home advantage + k x (strength gap).
+    """
+    if k == 1.0:
+        return xh, xa
+    xh, xa = xh.copy(), xa.copy()
+    if mode == "supremacy":
+        s, d = xh[2:] + xa[2:], xh[2:] - xa[2:]
+        xh[2:], xa[2:] = (s + k * d) / 2, (s - k * d) / 2
+    else:
+        xh[2:] *= k; xa[2:] *= k
+    return xh, xa
+
+
 @dataclass
 class FittedModel:
     teams: list[str]
@@ -116,7 +135,7 @@ class FittedModel:
         xh[1] = 1
         xh[2 + ix[home]] = 1; xh[2 + n + ix[away]] = 1
         xa[2 + ix[away]] = 1; xa[2 + n + ix[home]] = 1
-        return xh, xa
+        return stretch_design(xh, xa, getattr(self.cfg, "stretch", 1.0), getattr(self.cfg, "stretch_mode", "all"))
 
     def log_rates(self, home: str, away: str) -> tuple[np.ndarray, np.ndarray]:
         """Mean and 2x2 covariance of (log lambda_home, log lambda_away)."""
