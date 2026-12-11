@@ -59,3 +59,57 @@ def test_main_renders_cards(monkeypatch, tmp_path):
     body = page.controls[-1]
     assert len(body.controls) == 2 and isinstance(body.controls[0], ft.Card)
     assert "Model as of 2026-12-06" in page.controls[1].value
+
+
+def test_download_tries_next_verifier_on_certificate_error(monkeypatch):
+    import ssl
+    import urllib.error
+    from fm.lite import data
+
+    class Resp:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return b"ok" * 200
+
+    calls = []
+
+    def fake_urlopen(req, timeout, context):
+        calls.append(context)
+        if len(calls) == 1:
+            raise urllib.error.URLError(ssl.SSLCertVerificationError("unable to get local issuer certificate"))
+        return Resp()
+
+    monkeypatch.setattr(data, "_ssl_contexts", lambda: ["first", "second"])
+    monkeypatch.setattr(data.urllib.request, "urlopen", fake_urlopen)
+    assert data._download("https://example.invalid/x.csv") == b"ok" * 200
+    assert calls == ["first", "second"]
+
+
+def test_download_does_not_retry_other_errors(monkeypatch):
+    import urllib.error
+    from fm.lite import data
+    calls = []
+
+    def fake_urlopen(req, timeout, context):
+        calls.append(context)
+        raise urllib.error.URLError("timed out")
+
+    monkeypatch.setattr(data, "_ssl_contexts", lambda: ["first", "second"])
+    monkeypatch.setattr(data.urllib.request, "urlopen", fake_urlopen)
+    import pytest
+    with pytest.raises(urllib.error.URLError):
+        data._download("https://example.invalid/x.csv")
+    assert calls == ["first"]
+
+
+def test_history_raises_when_nothing_downloads(monkeypatch, tmp_path):
+    from datetime import date
+    from fm.lite import data
+
+    def boom(*a, **k):
+        raise OSError("no network")
+
+    monkeypatch.setattr(data, "fetch", boom)
+    import pytest
+    with pytest.raises(OSError):
+        data.load_history("eredivisie", date(2026, 12, 11), cache=tmp_path)

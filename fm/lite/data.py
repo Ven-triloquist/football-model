@@ -5,6 +5,7 @@ import csv
 import io
 import os
 import ssl
+import sys
 import time
 import urllib.request
 from datetime import date, datetime
@@ -36,12 +37,47 @@ def default_cache_dir() -> Path:
     return p
 
 
-def _ssl_context():
+def _ssl_contexts() -> list:
+    """Certificate checks to try, in order.
+
+    Windows/macOS: the OS verifier via `truststore` first. It sees certificates that antivirus
+    HTTPS scanning adds to the Windows store and fetches missing intermediate certificates,
+    as a browser does. Then the bundled `certifi` roots (Android's Python has no system store),
+    then Python's own default. Verification is never switched off.
+    """
+    out = []
+    if sys.platform in ("win32", "darwin"):
+        try:
+            import truststore
+            out.append(truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT))
+        except Exception:
+            pass
     try:
-        import certifi  # bundled in the apps: Android's Python has no system CA store
-        return ssl.create_default_context(cafile=certifi.where())
+        import certifi
+        out.append(ssl.create_default_context(cafile=certifi.where()))
     except Exception:
-        return ssl.create_default_context()
+        pass
+    out.append(ssl.create_default_context())
+    return out
+
+
+def _is_cert_error(e: Exception) -> bool:
+    return isinstance(e, ssl.SSLCertVerificationError) or isinstance(
+        getattr(e, "reason", None), ssl.SSLCertVerificationError)
+
+
+def _download(url: str) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": "football-model/0.2.1"})
+    last = None
+    for ctx in _ssl_contexts():
+        try:
+            with urllib.request.urlopen(req, timeout=30, context=ctx) as r:
+                return r.read()
+        except Exception as e:
+            if not _is_cert_error(e):
+                raise
+            last = e   # this verifier rejected the certificate: try the next one
+    raise last
 
 
 def fetch(url: str, path: Path, max_age_h: float = 6.0) -> bytes:
@@ -49,9 +85,7 @@ def fetch(url: str, path: Path, max_age_h: float = 6.0) -> bytes:
     if path.exists() and (time.time() - path.stat().st_mtime) < max_age_h * 3600:
         return path.read_bytes()
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "football-model/0.2"})
-        with urllib.request.urlopen(req, timeout=30, context=_ssl_context()) as r:
-            body = r.read()
+        body = _download(url)
         if len(body) > 200:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(body)
@@ -111,7 +145,7 @@ def load_history(league: str, today: date, n_seasons: int = 4, cache: Path | Non
     cache = cache or default_cache_dir()
     code = LEAGUES[league][0]
     start = current_season_start(today)
-    matches = []
+    matches, last_error = [], None
     for y in range(start - n_seasons + 1, start + 1):
         s = season_code(y)
         url = f"{BASE}/mmz4281/{s}/{code}.csv"
@@ -119,9 +153,12 @@ def load_history(league: str, today: date, n_seasons: int = 4, cache: Path | Non
         age = 6.0 if y == start else 24 * 365
         try:
             body = fetch(url, cache / league / f"{code}_{s}.csv", max_age_h=age)
-        except Exception:
+        except Exception as e:
+            last_error = e   # a single missing season is fine (e.g. a new season's file not yet up)
             continue
         matches += parse_rows(body, season=s)
+    if not matches and last_error is not None:
+        raise last_error   # nothing downloaded at all: report it instead of fitting on no data
     return sorted(matches, key=lambda m: m.date)
 
 
