@@ -22,6 +22,7 @@ def _load_app():
 class FakePage:
     def __init__(self):
         self.controls, self.updates = [], 0
+        self.navigation_bar, self.width = None, 400
 
     def add(self, *c):
         self.controls += c
@@ -68,10 +69,11 @@ def test_card_shows_bookmaker_and_flags_big_gaps():
     book = [c.p_home, c.p_draw, c.p_away]
     c.odds = {"oH": 1 / book[0], "oD": 1 / book[1], "oA": 1 / book[2]}          # same as the model
     t = _texts(app.card_view(c))
-    assert any(x.startswith("Bet365") for x in t) and not any("check team news" in x for x in t)
+    assert any(x.startswith("Bet365") for x in t) and "Check team news" not in t and app.gap_sentence(c) is None
     c.odds = {"oH": 1 / (book[0] + 0.12), "oD": 1 / book[1], "oA": 1 / (book[2] - 0.12)}
-    note = [x for x in _texts(app.card_view(c)) if "check team news" in x]
-    assert len(note) == 1 and note[0].startswith(f"Model lower than Bet365 on {c.home}")
+    assert "Check team news" in _texts(app.card_view(c))
+    assert app.gap_sentence(c).startswith(f"Model lower than Bet365 on {c.home} by 12 points")
+    assert any("check team news" in x for x in _texts(app.detail_view(c)))
     cards = {"eredivisie": ([c, _card()], {})}
     now = app.kickoff(c)
     assert app.select_cards(cards, "week", "all", "gap", now)[0] is c
@@ -92,12 +94,39 @@ def test_main_renders_both_screens(monkeypatch, tmp_path):
                         lambda league, *a, **k: (cards if league == "eredivisie" else [], meta))
     page = FakePage()
     app.main(page)
-    body = page.controls[-1]
-    assert [type(c) for c in body.controls] == [ft.Text, ft.Card, ft.Card]   # day header + 2 cards
-    assert page.controls[1].value.startswith("Updated")
-    page.navigation_bar.on_change(SimpleNamespace(control=SimpleNamespace(selected_index=1)))
+    body, status = page.data["body"], page.data["status"]
+    # summary strip, day header, then the day's cards side by side when there is room
+    assert [type(c) for c in body.controls] == [ft.Row, ft.Text, ft.ResponsiveRow]
+    assert [type(c) for c in body.controls[2].controls] == [ft.Card, ft.Card]
+    assert "2 matches" in _texts(body.controls[0])
+    assert status.value.startswith("Updated")
+    assert page.navigation_bar is page.data["navbar"]                    # narrow window: bottom bar
+    page.data["navbar"].on_change(SimpleNamespace(control=SimpleNamespace(selected_index=1)))
+    assert isinstance(body.controls[1], ft.ResponsiveRow)                 # headline tiles
     texts = [c.content.content.controls[0].value for c in body.controls if isinstance(c, ft.Card)]
     assert texts[:4] == ["Model vs bookmaker", "When they disagree", "Picks", "Do the percentages come true?"]
+
+
+def test_wide_window_uses_the_side_rail(monkeypatch, tmp_path):
+    app = _load_app()
+    monkeypatch.setenv("FM_CACHE_DIR", str(tmp_path))
+    monkeypatch.setattr(app.data, "prefetch", lambda *a, **k: {})
+    monkeypatch.setattr(app.predict, "build_cards", lambda league, *a, **k: ([], {}))
+    page = FakePage()
+    page.width = 1280
+    app.main(page)
+    assert page.navigation_bar is None and page.data["rail"].visible
+
+
+def test_detail_view_builds_with_scores():
+    app = _load_app()
+    c = _card()
+    M = engine.dc_matrix(1.7, 1.1, -0.05, 10)
+    c.scores = [[M[x][y] for y in range(6)] for x in range(6)]
+    t = _texts(app.detail_view(c))
+    assert "Who wins" in t and "Correct score" in t
+    assert f"{c.scores[1][1] * 100:.0f}" in t                       # the 1-1 cell shows its percentage
+    assert app.initials("Schalke 04") == "SC" and app.initials("Man City") == "MC"
 
 
 def test_download_tries_next_verifier_on_certificate_error(monkeypatch):

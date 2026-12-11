@@ -66,6 +66,7 @@ class Card:
     markets: dict = field(default_factory=dict)
     promoted: list = field(default_factory=list)
     odds: dict = field(default_factory=dict)      # {oH, oD, oA, oO, oU} when the fixture file has them
+    scores: list = field(default_factory=list)    # 6x6 correct-score probabilities, home goals 0-5 by away 0-5
 
 
 def choose_pick(mk: dict, home: str, away: str, cap: float = PICK_CAP) -> tuple[str, str, float]:
@@ -99,7 +100,7 @@ def value_flags(M, mk: dict, odds: dict, home: str, away: str) -> list[dict]:
 
 def _inputs_key(hist, fixtures, today: date, league: str) -> str:
     """Everything the fit depends on; if this is unchanged the cached cards are still exact."""
-    h = hashlib.sha1(f"{league}|{today}|{json.dumps(PARAMS.get(league, {}), sort_keys=True)}".encode())
+    h = hashlib.sha1(f"{league}|{today}|{VERSION}|{json.dumps(PARAMS.get(league, {}), sort_keys=True)}".encode())
     for m in hist:
         h.update(f"{m.date}{m.home}{m.away}{m.fthg}{m.ftag}{m.hthg}{m.htag}{m.hxg}{m.axg}{m.hst}{m.ast}".encode())
     for f in fixtures:
@@ -165,7 +166,8 @@ def _fit_cards(league: str, hist, fixtures, today: date) -> tuple[list[Card], di
             markets={k: round(v, 4) for k, v in mk.items() if isinstance(v, float)},
             promoted=sorted({f.home, f.away} & promo),
             odds={k: f.odds.get(c) for k, c in (("oH", "o_h"), ("oD", "o_d"), ("oA", "o_a"),
-                                                ("oO", "o_over25"), ("oU", "o_under25"))}))
+                                                ("oO", "o_over25"), ("oU", "o_under25"))},
+            scores=[[round(M[x][y], 4) for y in range(6)] for x in range(6)]))
     meta = {"league": league, "asof": today.isoformat(), "n_train": model.n_train, "rho": model.rho,
             "backtested": league in data.BACKTESTED}
     return cards, meta
