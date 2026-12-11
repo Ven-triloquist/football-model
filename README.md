@@ -33,7 +33,23 @@ fits the backtested model on the device and prints one card per upcoming match:
 * **PICK**: the most likely of ~20 markets (1X2, totals, team totals, BTTS, half goals) at or below 80%
 * "model vs odds" flags where the model's EV at Bet365 prices is ≥5%. These are shown for
   transparency only: in the backtest such edges *lost* money.
-* a pick log that settles itself from later results and shows a 30-day hit rate vs claimed probability
+* a pick log that settles itself from later results
+
+The apps have two screens:
+
+* **Matches**: all seven leagues together, *Today / Tomorrow / 7 days*, filter by league, sort by kick-off
+  or clearest favourite. Kick-off times are converted from UK time to the device's own time zone. The last
+  cards show instantly at start; downloads (in parallel) and refits run in the background, and a league is
+  only refitted when its data changed.
+* **Track record**, two sources that are never mixed:
+  * *Backtest*: every test-season prediction (2020/21 onward, about 15,000 matches) bundled with the app
+    (`fm/lite/backtest_record.csv.gz`, written by `python -m fm export-record`), scored with the app's own
+    pick rule.
+  * *Live*: the predictions this device saved before kick-off.
+
+  Both show, in this order: model vs bookmaker (RPS against Bet365 with the margin removed, and the return
+  from betting every "model vs odds" flag), the picks (hit rate vs claimed, by band), whether the
+  home/draw/away percentages come true, then every match with filters for league, period and hits/misses.
 
 `tests/test_lite_parity.py` checks the predictor against the backtested numpy model (ratings to
 1e-6, markets to 0.1 pp), including the draw-inflation variant. Each league uses its own tuned

@@ -5,6 +5,7 @@ python -m fm build-db  --league eredivisie
 python -m fm tune      --league eredivisie      # grid on validation seasons only
 python -m fm backtest  --league eredivisie      # walk-forward with tuned config + report
 python -m fm predict   --league eredivisie      # upcoming fixtures: card per match + pick
+python -m fm export-record                       # test-season predictions -> fm/lite/backtest_record.csv.gz
 """
 from __future__ import annotations
 
@@ -146,15 +147,41 @@ def cmd_predict(league: str, days: int, as_json: str | None) -> None:
               f"average claimed {tr['avg_claimed']:.0%}")
 
 
+def export_record() -> str:
+    """Bundle every test-season prediction for the app's track record, with the app's own pick rule."""
+    from fm.lite.predict import PICK_MARKETS, choose_pick
+    from fm.lite.record import BACKTEST_FILE, write_backtest
+    seasons = ",".join(f"'{s}'" for s in TEST)
+    cols = ["league", "season", "date", "home", "away", "H", "D", "A", "fthg", "ftag", "hthg", "htag",
+            "o_h", "o_d", "o_a", "o_over25", "o_under25", *PICK_MARKETS]
+    df = db.read(f"select {', '.join(chr(34) + c + chr(34) for c in dict.fromkeys(cols))} "
+                 f"from predictions where season in ({seasons}) order by league, date, home")
+    rows = []
+    for r in df.to_dict("records"):
+        mk = {k: float(r[k]) for k in PICK_MARKETS}
+        key, _, p = choose_pick(mk, r["home"], r["away"])
+        rows.append({"league": r["league"], "season": r["season"], "date": str(r["date"])[:10],
+                     "home": r["home"], "away": r["away"], "pH": r["H"], "pD": r["D"], "pA": r["A"],
+                     "pO25": r["O2.5"], "pick_key": key, "pick_p": p,
+                     "oH": r["o_h"], "oD": r["o_d"], "oA": r["o_a"], "oO": r["o_over25"], "oU": r["o_under25"],
+                     "fthg": r["fthg"], "ftag": r["ftag"], "hthg": r["hthg"], "htag": r["htag"]})
+    rows = [{k: (None if isinstance(v, float) and v != v else v) for k, v in r.items()} for r in rows]
+    write_backtest(rows)
+    return f"{len(rows)} test-season predictions -> {BACKTEST_FILE} ({BACKTEST_FILE.stat().st_size // 1024} KB)"
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="fm")
-    ap.add_argument("cmd", choices=["download", "build-db", "tune", "backtest", "predict", "compare", "export-params", "all"])
+    ap.add_argument("cmd", choices=["download", "build-db", "tune", "backtest", "predict", "compare", "export-params", "export-record", "all"])
     ap.add_argument("--league", default="eredivisie")
     ap.add_argument("--days", type=int, default=7, help="predict: days ahead")
     ap.add_argument("--json", default=None, help="predict: also write cards to this JSON file")
     a = ap.parse_args()
     if a.cmd == "export-params":
         print(export_params())
+        return
+    if a.cmd == "export-record":
+        print(export_record())
         return
     if a.cmd == "compare":
         from fm.report import compare_leagues

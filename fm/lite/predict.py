@@ -4,6 +4,7 @@ Shared by `python -m fm predict` and both apps, so every surface shows the same 
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import asdict, dataclass, field
 from datetime import date, timedelta
@@ -63,6 +64,7 @@ class Card:
     values: list = field(default_factory=list)   # [{market, odds, p, edge}]
     markets: dict = field(default_factory=dict)
     promoted: list = field(default_factory=list)
+    odds: dict = field(default_factory=dict)      # {oH, oD, oA, oO, oU} when the fixture file has them
 
 
 def choose_pick(mk: dict, home: str, away: str, cap: float = PICK_CAP) -> tuple[str, str, float]:
@@ -94,12 +96,53 @@ def value_flags(M, mk: dict, odds: dict, home: str, away: str) -> list[dict]:
     return [v for v in out if v["edge"] >= VALUE_EDGE]
 
 
+def _inputs_key(hist, fixtures, today: date, league: str) -> str:
+    """Everything the fit depends on; if this is unchanged the cached cards are still exact."""
+    h = hashlib.sha1(f"{league}|{today}|{json.dumps(PARAMS.get(league, {}), sort_keys=True)}".encode())
+    for m in hist:
+        h.update(f"{m.date}{m.home}{m.away}{m.fthg}{m.ftag}{m.hthg}{m.htag}{m.hxg}{m.axg}{m.hst}{m.ast}".encode())
+    for f in fixtures:
+        h.update(f"{f.date}{f.home}{f.away}{sorted(f.odds.items())}".encode())
+    return h.hexdigest()
+
+
+def _cards_path(cache: Path, league: str) -> Path:
+    return cache / "cards" / f"{league}.json"
+
+
+def cached_cards(league: str, cache: Path | None = None) -> tuple[list[Card], dict] | None:
+    """The last cards computed for this league, for an instant start before any download."""
+    p = _cards_path(cache or data.default_cache_dir(), league)
+    try:
+        d = json.loads(p.read_text())
+        return [Card(**c) for c in d["cards"]], d["meta"]
+    except Exception:
+        return None
+
+
 def build_cards(league: str, today: date | None = None, cache: Path | None = None,
                 days_ahead: int = 7) -> tuple[list[Card], dict]:
     today = today or date.today()
+    cache = cache or data.default_cache_dir()
     hist = data.load_history(league, today, cache=cache)
     fixtures = [f for f in data.load_fixtures(league, today, cache=cache)
                 if f.date <= today + timedelta(days=days_ahead)]
+    key = _inputs_key(hist, fixtures, today, league)
+    p = _cards_path(cache, league)
+    try:
+        d = json.loads(p.read_text())
+        if d.get("key") != key:
+            raise ValueError("stale")
+        cards, meta = [Card(**c) for c in d["cards"]], d["meta"]
+    except Exception:
+        cards, meta = _fit_cards(league, hist, fixtures, today)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps({"key": key, "meta": meta, "cards": [asdict(c) for c in cards]}))
+    log_and_settle(cards, hist, cache, today)
+    return cards, meta
+
+
+def _fit_cards(league: str, hist, fixtures, today: date) -> tuple[list[Card], dict]:
     promo = data.promoted(hist)
     teams = {f.home for f in fixtures} | {f.away for f in fixtures}
     model = engine.fit(hist, today, extra_teams=teams, promoted=promo, **PARAMS.get(league, {}))
@@ -115,10 +158,11 @@ def build_cards(league: str, today: date | None = None, cache: Path | None = Non
             pick_key=key, pick_label=label, pick_p=p, pick_odds=_odds_for(key, f.odds),
             values=value_flags(M, mk, f.odds, f.home, f.away),
             markets={k: round(v, 4) for k, v in mk.items() if isinstance(v, float)},
-            promoted=sorted({f.home, f.away} & promo)))
+            promoted=sorted({f.home, f.away} & promo),
+            odds={k: f.odds.get(c) for k, c in (("oH", "o_h"), ("oD", "o_d"), ("oA", "o_a"),
+                                                ("oO", "o_over25"), ("oU", "o_under25"))}))
     meta = {"league": league, "asof": today.isoformat(), "n_train": model.n_train, "rho": model.rho,
             "backtested": league in data.BACKTESTED}
-    log_and_settle(cards, hist, cache or data.default_cache_dir(), today)
     return cards, meta
 
 
@@ -137,9 +181,11 @@ def log_and_settle(cards: list[Card], hist, cache: Path, today: date) -> dict:
     for c in cards:   # record / refresh only matches that have not started yet
         k = f"{c.league}|{c.date}|{c.home}|{c.away}"
         if c.date >= today.isoformat() and (k not in log or log[k].get("hit") is None):
-            log[k] = {"league": c.league, "date": c.date, "home": c.home, "away": c.away,
+            log[k] = {"league": c.league, "date": c.date, "time": c.time, "home": c.home, "away": c.away,
                       "pick_key": c.pick_key, "pick": c.pick_label, "p": round(c.pick_p, 4),
-                      "odds": c.pick_odds, "hit": None, "score": None}
+                      "odds": c.pick_odds, "hit": None, "score": None,
+                      "pH": round(c.p_home, 4), "pD": round(c.p_draw, 4), "pA": round(c.p_away, 4),
+                      "pO25": c.markets.get("O2.5"), **c.odds}
     results = {(m.date.isoformat(), m.home, m.away): m for m in hist if m.fthg is not None}
     for k, e in log.items():
         if e["hit"] is None:
@@ -148,6 +194,7 @@ def log_and_settle(cards: list[Card], hist, cache: Path, today: date) -> dict:
                 fn = PICK_MARKETS[e["pick_key"]][1]
                 e["hit"] = bool(fn(m.fthg, m.ftag, m.hthg, m.htag))
                 e["score"] = f"{int(m.fthg)}-{int(m.ftag)} (HT {int(m.hthg)}-{int(m.htag)})"
+                e.update(fthg=int(m.fthg), ftag=int(m.ftag), hthg=int(m.hthg), htag=int(m.htag))
     _log_path(cache).write_text(json.dumps(log, indent=1))
     return log
 
