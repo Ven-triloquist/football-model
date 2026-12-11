@@ -124,10 +124,10 @@ def cached_cards(league: str, cache: Path | None = None) -> tuple[list[Card], di
 
 def build_cards(league: str, today: date | None = None, cache: Path | None = None,
                 days_ahead: int = 7, now: datetime | None = None) -> tuple[list[Card], dict]:
-    """`now` (UTC) decides which matches have kicked off; by default the real time, or the start of
-    `today` when a date is given."""
-    if now is None:
-        now = datetime.now(timezone.utc) if today is None else datetime.combine(today, time.min, timezone.utc)
+    """`now` (UTC) decides which matches have kicked off: the real time unless a caller (a test) sets it.
+    It must not follow `today`: the app passes today's date, and midnight would let it save matches that
+    already kicked off."""
+    now = now or datetime.now(timezone.utc)
     today = today or date.today()
     cache = cache or data.default_cache_dir()
     hist = data.load_history(league, today, cache=cache)
@@ -203,15 +203,21 @@ def log_and_settle(cards: list[Card], hist, cache: Path, today: date, now: datet
                       "pO25": c.markets.get("O2.5"), **c.odds}
     results = {(m.date.isoformat(), m.home, m.away): m for m in hist if m.fthg is not None}
     for k, e in log.items():
-        if e["hit"] is None:
+        # open entries, and ones settled early from football-data.org: football-data.co.uk has the final word
+        if e["hit"] is None or e.get("src") == "football-data.org":
             m = results.get((e["date"], e["home"], e["away"]))
             if m and m.hthg is not None:
-                fn = PICK_MARKETS[e["pick_key"]][1]
-                e["hit"] = bool(fn(m.fthg, m.ftag, m.hthg, m.htag))
-                e["score"] = f"{int(m.fthg)}-{int(m.ftag)} (HT {int(m.hthg)}-{int(m.htag)})"
-                e.update(fthg=int(m.fthg), ftag=int(m.ftag), hthg=int(m.hthg), htag=int(m.htag))
+                settle_entry(e, m.fthg, m.ftag, m.hthg, m.htag, src="football-data.co.uk")
     _log_path(cache).write_text(json.dumps(log, indent=1))
     return log
+
+
+def settle_entry(e: dict, fthg, ftag, hthg, htag, src: str) -> None:
+    """Score one log entry from a final and half-time score."""
+    fthg, ftag, hthg, htag = int(fthg), int(ftag), int(hthg), int(htag)
+    e["hit"] = bool(PICK_MARKETS[e["pick_key"]][1](fthg, ftag, hthg, htag))
+    e["score"] = f"{fthg}-{ftag} (HT {hthg}-{htag})"
+    e.update(fthg=fthg, ftag=ftag, hthg=hthg, htag=htag, src=src)
 
 
 def track_record(league: str | None = None, days: int = 30, cache: Path | None = None,

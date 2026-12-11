@@ -1,0 +1,56 @@
+name: Live log
+
+# Saves every upcoming match before kick-off and settles finished ones, whether or not anyone opens
+# the app. The log lives on its own branch, live-log (pick_log.json, and LIVE.md to read on GitHub),
+# so main's history stays clean and no app build is triggered.
+#
+# Times are UTC (Suriname = UTC-3). Each run takes about 5 seconds of work and bills 1 minute.
+#   05:41  overnight results          10:13  before the weekend's early kick-offs (11:15 UTC onward)
+#   13:37  after football-data.co.uk publishes the weekend's fixtures (Friday around 13:07 UK)
+#   17:23  before the evening kick-offs                21:53  the evening's results
+on:
+  schedule:
+    - cron: "41 5 * * *"
+    - cron: "13 10 * * *"
+    - cron: "37 13 * * *"
+    - cron: "23 17 * * *"
+    - cron: "53 21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-log
+  cancel-in-progress: false
+
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Get the live log branch
+        run: |
+          if git ls-remote --exit-code --heads origin live-log >/dev/null; then
+            git fetch --depth=1 origin live-log
+            git worktree add live FETCH_HEAD
+          else
+            git worktree add --detach live
+            git -C live checkout -q --orphan live-log
+            git -C live rm -rqf .
+          fi
+      - name: Save upcoming matches, settle finished ones
+        env:
+          FOOTBALL_DATA_ORG_KEY: ${{ secrets.FOOTBALL_DATA_ORG_KEY }}
+        run: python -m fm.lite.scheduled --log live/pick_log.json --summary live/LIVE.md
+      - name: Commit
+        run: |
+          cd live
+          git add pick_log.json LIVE.md
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "Live log $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q origin HEAD:refs/heads/live-log

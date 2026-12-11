@@ -100,12 +100,14 @@ def test_cards_are_cached_until_the_data_changes(monkeypatch, tmp_path):
     fits = []
     real_fit = engine.fit
     monkeypatch.setattr(engine, "fit", lambda *a, **k: fits.append(1) or real_fit(*a, **k))
-    c1, _ = predict.build_cards("eredivisie", today, cache=tmp_path)
-    c2, _ = predict.build_cards("eredivisie", today, cache=tmp_path)
+    from datetime import datetime, timezone
+    noon = datetime(2026, 12, 11, 12, 0, tzinfo=timezone.utc)   # fixed clock: the fixture is tomorrow 15:00
+    c1, _ = predict.build_cards("eredivisie", today, cache=tmp_path, now=noon)
+    c2, _ = predict.build_cards("eredivisie", today, cache=tmp_path, now=noon)
     assert len(fits) == 1 and c1 == c2
     assert predict.cached_cards("eredivisie", tmp_path)[0] == c1
     hist.append(engine.Match(date=today - timedelta(days=1), home="T2", away="T3", fthg=1, ftag=1, hthg=0, htag=0))
-    c3, _ = predict.build_cards("eredivisie", today, cache=tmp_path)
+    c3, _ = predict.build_cards("eredivisie", today, cache=tmp_path, now=noon)
     assert len(fits) == 2                                    # a new result means a new fit
     entry = next(iter(predict.load_log(tmp_path).values()))   # the log keeps the latest pre-match view
     assert entry["pH"] == pytest.approx(c3[0].p_home, abs=1e-4) and entry["oH"] == 2.1
@@ -148,3 +150,20 @@ def test_log_saves_version_and_stops_at_kick_off(monkeypatch, tmp_path):
     rows = record.load_live(tmp_path)
     assert rows[0]["v"] == VERSION and record.versions(rows) == [VERSION]
     assert record.select(rows, version="old") == [] and len(record.select(rows, version=VERSION)) == 1
+
+
+def test_app_call_uses_the_real_clock_not_midnight(monkeypatch, tmp_path):
+    """The app calls build_cards(league, today) without `now`. Kick-off must be judged by the real time:
+    in 0.5.0/0.6.0 it was midnight of `today`, so matches already under way were still saved."""
+    from datetime import datetime, timezone
+    hist, fx = _synthetic_league(date(2026, 12, 12))            # fixture: 2026-12-13 15:00 UK = 15:00 UTC
+    monkeypatch.setattr(data, "load_history", lambda *a, **k: list(hist))
+    monkeypatch.setattr(data, "load_fixtures", lambda *a, **k: list(fx))
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 13, 16, 0, tzinfo=timezone.utc)   # an hour after kick-off
+    monkeypatch.setattr(predict, "datetime", Clock)
+    predict.build_cards("eredivisie", date(2026, 12, 13), cache=tmp_path)
+    assert predict.load_log(tmp_path) == {}
