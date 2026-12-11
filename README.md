@@ -55,6 +55,23 @@ tablet) in a side rail, with the match cards in a grid of two or three columns.
     updates and stops updating an entry at kick-off. football-data.co.uk publishes the weekend's fixtures
     on Friday around midday UK time and the weekend's results on Monday night (seen in December 2026), so
     open the app once between Friday midday and the first kick-off, and again from Tuesday.
+    (Before 0.6.1 the app judged kick-off from midnight, so it could still save a match that had started
+    that day; fixed in 0.6.1.)
+
+### The scheduled live log (no app needed)
+
+`.github/workflows/live-log.yml` runs five times a day (05:41, 10:13, 13:37, 17:23, 21:53 UTC) and calls
+`python -m fm.lite.scheduled`. It saves every upcoming match of the seven leagues before kick-off and settles
+finished ones, on the `live-log` branch: `pick_log.json` (same format as the app's log) and `LIVE.md`, a page
+to read on GitHub with the totals, the latest results and the saved upcoming matches. Each run takes about
+five seconds and bills one Actions minute (about 150 a month; the repository is private).
+
+Results come from football-data.co.uk (final) and, if the repository has a `FOOTBALL_DATA_ORG_KEY` secret,
+earlier from [football-data.org](https://www.football-data.org)'s free plan (`fm/lite/fdorg.py`). Its team
+names differ, so a match is only paired when league, date, kick-off time and both teams fit, and one pairing
+is clearly best; football-data.co.uk's result replaces it when it arrives. To add the key: sign up at
+football-data.org (free), then on GitHub *Settings → Secrets and variables → Actions → New repository
+secret*, name `FOOTBALL_DATA_ORG_KEY`.
 
   Once matches are settled, both start with up to four tiles (matches, picks that came true, model error, Bet365 closer on big gaps), then: model vs bookmaker (RPS against Bet365 with the margin removed), the matches where the two disagreed by 10+ points, the picks (hit rate vs claimed, by band), whether the
   home/draw/away percentages come true, then every match with filters for league, period and hits/misses.

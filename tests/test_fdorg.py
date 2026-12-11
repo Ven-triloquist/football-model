@@ -1,0 +1,91 @@
+"""football-data.org results: pairing names across the two sites, provisional settling, the scheduled run."""
+import json
+from datetime import date, datetime, timezone
+
+from fm.lite import fdorg, predict, scheduled
+
+
+def _entry(home, away, d="2026-12-12", time="15:00", league="premier_league", pick="O1.5"):
+    return {"league": league, "date": d, "time": time, "home": home, "away": away, "pick_key": pick,
+            "p": 0.78, "hit": None, "score": None, "pH": 0.5, "pD": 0.25, "pA": 0.25}
+
+
+def _api(home, away, utc="2026-12-12T15:00:00Z", ft=(2, 1), ht=(1, 0)):
+    return {"utc": utc, "home": home, "away": away, "fthg": ft[0], "ftag": ft[1], "hthg": ht[0], "htag": ht[1]}
+
+
+SATURDAY = [   # same kick-off time for all, as on a Premier League Saturday
+    _api(["Nottingham", "Nottingham Forest FC", "NOT"], ["Wolverhampton", "Wolverhampton Wanderers FC", "WOL"]),
+    _api(["Man United", "Manchester United FC", "MUN"], ["Man City", "Manchester City FC", "MCI"], ft=(0, 0), ht=(0, 0)),
+    _api(["Brighton Hove", "Brighton & Hove Albion FC", "BHA"], ["Sunderland", "Sunderland AFC", "SUN"]),
+]
+
+
+def test_names_pair_across_the_two_sites():
+    assert fdorg.pair(_entry("Nott'm Forest", "Wolves"), SATURDAY) is SATURDAY[0]
+    assert fdorg.pair(_entry("Man United", "Man City"), SATURDAY) is SATURDAY[1]
+    assert fdorg.pair(_entry("Brighton", "Sunderland"), SATURDAY) is SATURDAY[2]
+    assert fdorg.pair(_entry("Arsenal", "Chelsea"), SATURDAY) is None          # not in the list: no guess
+    serie_a = [_api(["Inter", "FC Internazionale Milano", "INT"], ["Lecce", "US Lecce", "LEC"])]
+    assert fdorg.pair(_entry("Milan", "Como", league="serie_a"), serie_a) is None   # Milan's match missing
+    bl = [_api(["Frankfurt", "Eintracht Frankfurt", "SGE"], ["M'gladbach", "Borussia Mönchengladbach", "BMG"],
+               utc="2026-12-12T14:30:00Z"),
+          _api(["Leverkusen", "Bayer 04 Leverkusen", "B04"], ["Bayern", "FC Bayern München", "FCB"],
+               utc="2026-12-12T14:30:00Z")]
+    assert fdorg.pair(_entry("Ein Frankfurt", "M'gladbach", time="14:30", league="bundesliga"), bl) is bl[0]
+    assert fdorg.pair(_entry("Leverkusen", "Bayern Munich", time="14:30", league="bundesliga"), bl) is bl[1]
+
+
+def test_without_a_key_nothing_is_fetched(monkeypatch):
+    monkeypatch.delenv("FOOTBALL_DATA_ORG_KEY", raising=False)
+    assert fdorg.settle({"a": _entry("Man United", "Man City")}, date(2026, 12, 13), fetch=None) == {}
+
+
+def test_early_results_settle_then_football_data_co_uk_has_the_final_word(tmp_path):
+    log = {"a": _entry("Man United", "Man City", pick="U2.5"), "b": _entry("Arsenal", "Chelsea")}
+    calls = []
+
+    def fetch(league, since, until, key):
+        calls.append((league, since, until))
+        return SATURDAY
+    counts = fdorg.settle(log, date(2026, 12, 13), key="k", fetch=fetch)
+    assert counts == {"premier_league": 1} and calls == [("premier_league", date(2026, 12, 12), date(2026, 12, 13))]
+    assert log["a"]["hit"] is True and log["a"]["score"] == "0-0 (HT 0-0)" and log["a"]["src"] == "football-data.org"
+    assert log["b"]["hit"] is None
+
+    # football-data.co.uk later says 1-0: it overrides the provisional result
+    from fm.lite import engine
+    hist = [engine.Match(date=date(2026, 12, 12), home="Man United", away="Man City", fthg=1, ftag=0, hthg=1, htag=0)]
+    (tmp_path / "pick_log.json").write_text(json.dumps(log))
+    out = predict.log_and_settle([], hist, tmp_path, date(2026, 12, 14))
+    assert out["a"]["score"] == "1-0 (HT 1-0)" and out["a"]["src"] == "football-data.co.uk" and out["a"]["hit"] is True
+
+
+def test_one_failing_league_does_not_stop_the_others():
+    log = {"a": _entry("Man United", "Man City"), "b": _entry("Ajax", "PSV", league="eredivisie")}
+
+    def fetch(league, *a):
+        if league == "eredivisie":
+            raise OSError("429 too many requests")
+        return SATURDAY
+    counts = fdorg.settle(log, date(2026, 12, 13), key="k", fetch=fetch)
+    assert counts["premier_league"] == 1 and counts["eredivisie"].startswith("error")
+
+
+def test_scheduled_run_writes_the_log_and_a_summary(monkeypatch, tmp_path):
+    from tests.test_record import _synthetic_league
+    from fm.lite import data
+    hist, fx = _synthetic_league(date(2026, 12, 12))      # fixture 2026-12-13 15:00 UTC
+    monkeypatch.setattr(data, "prefetch", lambda *a, **k: {})
+    monkeypatch.setattr(data, "LEAGUES", {"eredivisie": ("N1", "Eredivisie")})
+    monkeypatch.setattr(data, "load_history", lambda *a, **k: list(hist))
+    monkeypatch.setattr(data, "load_fixtures", lambda *a, **k: list(fx))
+    monkeypatch.delenv("FOOTBALL_DATA_ORG_KEY", raising=False)
+    cache, live = tmp_path / "cache", tmp_path / "live"
+    cache.mkdir()
+    out = scheduled.run(live / "pick_log.json", live / "LIVE.md", cache,
+                        now=datetime(2026, 12, 13, 9, 0, tzinfo=timezone.utc))
+    assert out == {"cards": {"eredivisie": 1}, "football-data.org": "no key", "entries": 1, "open": 1}
+    assert len(json.loads((live / "pick_log.json").read_text())) == 1
+    page = (live / "LIVE.md").read_text()
+    assert "06:00 Suriname" in page and "T0 v T1" in page
