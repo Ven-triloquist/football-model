@@ -109,3 +109,14 @@ def test_cards_are_cached_until_the_data_changes(monkeypatch, tmp_path):
     assert len(fits) == 2                                    # a new result means a new fit
     entry = next(iter(predict.load_log(tmp_path).values()))   # the log keeps the latest pre-match view
     assert entry["pH"] == pytest.approx(c3[0].p_home, abs=1e-4) and entry["oH"] == 2.1
+
+
+def test_disagreements_are_counted_and_scored():
+    # model 0.5/0.28/0.22 vs Bet365 2.0/3.5/4.0 -> gap small; push the model 15 points to the away side
+    rows = [_row(), _row(pH=0.35, pA=0.37)]
+    d = record.summarize(rows)["disagree"]
+    assert d["n"] == 1 and d["share"] == 0.5
+    assert d["model_closer"] == 0.0            # 2-0 home win: the bookmaker's 50%+ home is closer
+    assert record.book_probs(2.0, None, 4.0) is None
+    gap, k = record.biggest_gap([0.35, 0.28, 0.37], record.devig(2.0, 3.5, 4.0))
+    assert k == "H" and gap < -record.GAP_FLAG     # home: 35% vs 48.3% is the larger of the two gaps

@@ -49,6 +49,34 @@ def test_card_view_builds():
     assert isinstance(app.card_view(_card()), ft.Card)
 
 
+def _texts(ctrl) -> list[str]:
+    out, stack = [], [ctrl]
+    while stack:
+        c = stack.pop()
+        if isinstance(c, ft.Text) and isinstance(c.value, str):
+            out.append(c.value)
+        for attr in ("content", "controls"):
+            v = getattr(c, attr, None)
+            stack.extend(v if isinstance(v, list) else [v] if isinstance(v, ft.Control) else [])
+    return out
+
+
+def test_card_shows_bookmaker_and_flags_big_gaps():
+    app = _load_app()
+    c = _card()
+    assert not any("Bet365" in t for t in _texts(app.card_view(c)))           # no odds, no row
+    book = [c.p_home, c.p_draw, c.p_away]
+    c.odds = {"oH": 1 / book[0], "oD": 1 / book[1], "oA": 1 / book[2]}          # same as the model
+    t = _texts(app.card_view(c))
+    assert any(x.startswith("Bet365") for x in t) and not any("check team news" in x for x in t)
+    c.odds = {"oH": 1 / (book[0] + 0.12), "oD": 1 / book[1], "oA": 1 / (book[2] - 0.12)}
+    note = [x for x in _texts(app.card_view(c)) if "check team news" in x]
+    assert len(note) == 1 and note[0].startswith(f"Model lower than Bet365 on {c.home}")
+    cards = {"eredivisie": ([c, _card()], {})}
+    now = app.kickoff(c)
+    assert app.select_cards(cards, "week", "all", "gap", now)[0] is c
+
+
 def test_main_renders_both_screens(monkeypatch, tmp_path):
     from datetime import date
     from types import SimpleNamespace
@@ -69,7 +97,7 @@ def test_main_renders_both_screens(monkeypatch, tmp_path):
     assert page.controls[1].value.startswith("Updated")
     page.navigation_bar.on_change(SimpleNamespace(control=SimpleNamespace(selected_index=1)))
     texts = [c.content.content.controls[0].value for c in body.controls if isinstance(c, ft.Card)]
-    assert texts[:3] == ["Model vs bookmaker", "Picks", "Do the percentages come true?"]
+    assert texts[:4] == ["Model vs bookmaker", "When they disagree", "Picks", "Do the percentages come true?"]
 
 
 def test_download_tries_next_verifier_on_certificate_error(monkeypatch):

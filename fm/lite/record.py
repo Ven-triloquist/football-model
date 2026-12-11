@@ -20,6 +20,8 @@ from pathlib import Path
 from .predict import PICK_MARKETS, VALUE_EDGE, load_log
 
 BACKTEST_FILE = Path(__file__).with_name("backtest_record.csv.gz")
+GAP_FLAG = 0.10   # model and bookmaker differ by this much on home, draw or away: "check team news"
+OUTCOME_NAMES = {"H": "home win", "D": "draw", "A": "away win"}
 FIELDS = ["league", "season", "date", "home", "away", "pH", "pD", "pA", "pO25", "pick_key", "pick_p",
           "oH", "oD", "oA", "oO", "oU", "fthg", "ftag", "hthg", "htag"]
 _NUM = {"pH", "pD", "pA", "pO25", "pick_p", "oH", "oD", "oA", "oO", "oU", "fthg", "ftag", "hthg", "htag"}
@@ -107,6 +109,19 @@ def devig(*odds: float) -> list[float]:
     return [x / s for x in inv]
 
 
+def book_probs(oH, oD, oA) -> list[float] | None:
+    """Bookmaker home/draw/away probabilities with the margin removed, or None without three prices."""
+    if not all(isinstance(o, (int, float)) and o > 1 for o in (oH, oD, oA)):
+        return None
+    return devig(oH, oD, oA)
+
+
+def biggest_gap(model: list[float], book: list[float]) -> tuple[float, str]:
+    """Largest model-minus-bookmaker difference over home/draw/away, signed, with its outcome."""
+    k = max(range(3), key=lambda i: abs(model[i] - book[i]))
+    return model[k] - book[k], "HDA"[k]
+
+
 def value_bets(r: dict) -> list[tuple[str, float, float, bool]]:
     """The app's value flags for one match: (market, odds, edge, won), flat 1 unit each."""
     res = _result(r)
@@ -145,6 +160,13 @@ def summarize(rows: list[dict]) -> dict:
     vs_book = {"n": len(both), "rps_model": (sum(rm) / len(rm)) if rm else None,
                "rps_book": (sum(rb) / len(rb)) if rb else None,
                "model_closer": (closer / len(both)) if both else None}
+    # 1b. the matches where they disagree by GAP_FLAG or more on one outcome
+    big = [i for i, r in enumerate(both)
+           if abs(biggest_gap([r["pH"], r["pD"], r["pA"]], devig(r["oH"], r["oD"], r["oA"]))[0]) >= GAP_FLAG]
+    disagree = {"n": len(big), "share": (len(big) / len(both)) if both else None,
+                "rps_model": (sum(rm[i] for i in big) / len(big)) if big else None,
+                "rps_book": (sum(rb[i] for i in big) / len(big)) if big else None,
+                "model_closer": (sum(rm[i] < rb[i] for i in big) / len(big)) if big else None}
     # 2. betting every value flag at the listed odds, 1 unit each
     pnl = [(o - 1) if won else -1.0 for r in settled for _, o, _, won in value_bets(r)]
     ci = _ci90(pnl)
@@ -164,7 +186,8 @@ def summarize(rows: list[dict]) -> dict:
         res = _result(r)
         pairs += [(r["pH"], res == "H"), (r["pD"], res == "D"), (r["pA"], res == "A")]
     cal = _bands(pairs, [0, .1, .2, .3, .4, .5, .6, .7, 1.0001])
-    return {"n": len(rows), "settled": len(settled), "vs_book": vs_book, "bets": bets, "picks": picks,
+    return {"n": len(rows), "settled": len(settled), "vs_book": vs_book, "disagree": disagree, "bets": bets,
+            "picks": picks,
             "calibration": cal}
 
 

@@ -166,7 +166,7 @@ def _learn_intermediates(host: str, port: int = 443) -> bool:
 
 
 def _download(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "football-model/0.4.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "football-model/0.5.0"})
     last = None
     for attempt in range(2):
         for ctx in _ssl_contexts():
