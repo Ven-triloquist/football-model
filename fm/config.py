@@ -43,6 +43,9 @@ class ModelConfig:
     gh_nodes: int = 7             # Gauss-Hermite nodes per dim for parameter uncertainty
     fit_rho: bool = True          # Dixon-Coles low-score correction
     fit_draw_inflation: bool = True  # league-level diagonal inflation (draw adjustment)
+    stretch: float = 1.0          # stretches team ratings at prediction time (>1 counters ridge shrinkage)
+    stretch_mode: str = "all"     # "all": every rating; "supremacy": only the home-minus-away strength gap,
+                                  # so the expected total (log lambda_h + log lambda_a) is unchanged
 
     def as_dict(self) -> dict:
         return asdict(self)

@@ -9,7 +9,9 @@ PARAMS = {
         "promoted_att": -0.2044,
         "promoted_def": 0.1494,
         "fit_rho": True,
-        "fit_draw_inflation": False
+        "fit_draw_inflation": False,
+        "stretch": 1.2,
+        "stretch_mode": "supremacy"
     },
     "premier_league": {
         "xi": 0.0005,
@@ -17,7 +19,9 @@ PARAMS = {
         "promoted_att": -0.2566,
         "promoted_def": 0.1274,
         "fit_rho": True,
-        "fit_draw_inflation": False
+        "fit_draw_inflation": False,
+        "stretch": 1.2,
+        "stretch_mode": "supremacy"
     },
     "la_liga": {
         "xi": 0.0019,
@@ -25,7 +29,9 @@ PARAMS = {
         "promoted_att": -0.1642,
         "promoted_def": 0.1025,
         "fit_rho": True,
-        "fit_draw_inflation": True
+        "fit_draw_inflation": True,
+        "stretch": 1.2,
+        "stretch_mode": "supremacy"
     },
     "bundesliga": {
         "xi": 0.0019,
@@ -33,7 +39,9 @@ PARAMS = {
         "promoted_att": -0.1854,
         "promoted_def": 0.0709,
         "fit_rho": True,
-        "fit_draw_inflation": True
+        "fit_draw_inflation": True,
+        "stretch": 1.2,
+        "stretch_mode": "supremacy"
     },
     "serie_a": {
         "xi": 0.0019,
@@ -41,7 +49,9 @@ PARAMS = {
         "promoted_att": -0.1699,
         "promoted_def": 0.238,
         "fit_rho": True,
-        "fit_draw_inflation": False
+        "fit_draw_inflation": False,
+        "stretch": 1.2,
+        "stretch_mode": "supremacy"
     },
     "ligue_1": {
         "xi": 0.0035,
@@ -49,7 +59,9 @@ PARAMS = {
         "promoted_att": -0.1363,
         "promoted_def": 0.0814,
         "fit_rho": False,
-        "fit_draw_inflation": True
+        "fit_draw_inflation": True,
+        "stretch": 1.2,
+        "stretch_mode": "supremacy"
     },
     "primeira_liga": {
         "xi": 0.0005,
@@ -57,6 +69,8 @@ PARAMS = {
         "promoted_att": -0.1313,
         "promoted_def": 0.1499,
         "fit_rho": True,
-        "fit_draw_inflation": False
+        "fit_draw_inflation": False,
+        "stretch": 1.2,
+        "stretch_mode": "supremacy"
     }
 }

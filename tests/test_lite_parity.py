@@ -80,3 +80,27 @@ def test_engine_matches_numpy_model_draw_modes(fit_rho, fit_inf):
         m_lite = engine.all_markets(lite.score_matrix(h, a), lite.s_home, lite.s_away)
         for k in ("H", "D", "A", "O2.5", "BTTS"):
             assert m_lite[k] == pytest.approx(m_ref[k], abs=1e-3), k
+
+
+@pytest.mark.parametrize("mode", ["all", "supremacy"])
+def test_engine_matches_numpy_model_with_stretch(mode):
+    df = _synthetic(seed=7)
+    asof = df.date.max() + pd.Timedelta(days=1)
+    cfg = ModelConfig(xi=0.001, xg_weight=0.4, fit_draw_inflation=False, stretch=1.2, stretch_mode=mode)
+    ref = dc.fit(df, asof, cfg)
+    base = dc.fit(df, asof, ModelConfig(xi=0.001, xg_weight=0.4, fit_draw_inflation=False))
+    lite_matches = [engine.Match(date=r.date.date(), home=r.home, away=r.away, fthg=r.fthg, ftag=r.ftag,
+                                 hthg=r.hthg, htag=r.htag, hs=r.hs, as_=r.as_, hst=r.hst, ast=r.ast)
+                    for r in df.itertuples()]
+    lite = engine.fit(lite_matches, asof.date(), fit_draw_inflation=False, stretch=1.2, stretch_mode=mode)
+    for h, a in (("T0", "T5"), ("T7", "T2")):
+        m_ref = all_markets(ref.score_matrix(h, a), ref.half_share_home, ref.half_share_away)
+        m_lite = engine.all_markets(lite.score_matrix(h, a), lite.s_home, lite.s_away)
+        for k in ("H", "D", "A", "O2.5", "BTTS"):
+            assert m_lite[k] == pytest.approx(m_ref[k], abs=1e-3), k
+        mu, _ = ref.log_rates(h, a)
+        mu0, _ = base.log_rates(h, a)
+        if mode == "supremacy":   # the expected total is untouched, only the gap widens
+            assert mu.sum() == pytest.approx(mu0.sum(), abs=1e-9)
+        gap_home = mu0[0] - mu0[1] - ref.theta[1]
+        assert (mu[0] - mu[1] - ref.theta[1]) == pytest.approx(1.2 * gap_home, abs=1e-9)

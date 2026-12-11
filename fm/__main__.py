@@ -6,6 +6,7 @@ python -m fm tune      --league eredivisie      # grid on validation seasons onl
 python -m fm backtest  --league eredivisie      # walk-forward with tuned config + report
 python -m fm predict   --league eredivisie      # upcoming fixtures: card per match + pick
 python -m fm export-record                       # test-season predictions -> fm/lite/backtest_record.csv.gz
+python -m fm stretch                             # choose the rating stretch on validation seasons, all leagues
 """
 from __future__ import annotations
 
@@ -43,7 +44,8 @@ def _cfg(params: dict) -> ModelConfig:
                        promoted_att=params.get("promoted_att", -0.20),
                        promoted_def=params.get("promoted_def", 0.15),
                        fit_rho=params["draw"] in ("rho", "both"),
-                       fit_draw_inflation=params["draw"] in ("inflate", "both"))
+                       fit_draw_inflation=params["draw"] in ("inflate", "both"),
+                       stretch=params.get("stretch", 1.0), stretch_mode=params.get("stretch_mode", "all"))
 
 
 def _score(args):
@@ -70,7 +72,8 @@ def export_params() -> str:
             b = json.loads(f.read_text())
             out[lg] = dict(xi=b["xi"], xg_weight=b["xg_weight"], promoted_att=b["promoted_att"],
                            promoted_def=b["promoted_def"], fit_rho=b["draw"] in ("rho", "both"),
-                           fit_draw_inflation=b["draw"] in ("inflate", "both"))
+                           fit_draw_inflation=b["draw"] in ("inflate", "both"), stretch=b.get("stretch", 1.0),
+                           stretch_mode=b.get("stretch_mode", "all"))
     body = json.dumps(out, indent=4).replace("true", "True").replace("false", "False")
     path = Path(__file__).parent / "lite" / "params.py"
     path.write_text('"""Per-league settings, tuned on 2016/17-2019/20 validation seasons.\n\n'
@@ -147,6 +150,130 @@ def cmd_predict(league: str, days: int, as_json: str | None) -> None:
               f"average claimed {tr['avg_claimed']:.0%}")
 
 
+STRETCH_GRID = [1.0, 1.05, 1.1, 1.15, 1.2, 1.25, 1.3, 1.4]
+STRETCH_MODES = ["all", "supremacy"]
+
+
+def _stretch_league(league: str) -> pd.DataFrame:
+    """Walk-forward over validation + test seasons with the tuned config; one fit per week, every
+    match scored at every (mode, stretch). The stretch only acts at prediction time."""
+    from dataclasses import replace
+    from fm.backtest import promoted_teams
+    from fm.model import dixon_coles as dc
+    from threadpoolctl import threadpool_limits
+    threadpool_limits(1)
+    best = json.loads((REPORTS_DIR / league / "best_config.json").read_text())
+    cfg = replace(_cfg(best), stretch=1.0)
+    matches = db.load_matches(league).sort_values("date").reset_index(drop=True)
+    promo = promoted_teams(matches)
+    rows = []
+    for season in VALIDATION + TEST:
+        sdf = matches[(matches.season == season) & matches.fthg.notna()]
+        wk = sdf.date.dt.isocalendar()
+        for _, block in sdf.groupby(wk.year.astype(str) + "-" + wk.week.astype(str).str.zfill(2), sort=True):
+            asof = block.date.min().normalize()
+            model = dc.fit(matches, asof, cfg, extra_teams=sorted(set(block.home) | set(block.away)),
+                           promoted=promo.get(season, set()))
+            for mode in STRETCH_MODES:
+                for k in STRETCH_GRID:
+                    if k == 1.0 and mode != "all":
+                        continue          # identical to mode "all" at k = 1
+                    mk = replace(model, cfg=replace(cfg, stretch=k, stretch_mode=mode))
+                    for r in block.itertuples(index=False):
+                        P = mk.score_matrix(r.home, r.away)
+                        n = P.shape[0]
+                        tot = np.add.outer(np.arange(n), np.arange(n))
+                        rows.append({"league": league, "season": season, "match_id": r.match_id,
+                                     "mode": mode, "stretch": k,
+                                     "H": float(np.tril(P, -1).sum()), "A": float(np.triu(P, 1).sum()),
+                                     "D": float(np.trace(P)), "O25": float(P[tot > 2.5].sum()),
+                                     "fthg": r.fthg, "ftag": r.ftag})
+    df = pd.DataFrame(rows)
+    base = df[df.stretch == 1.0].assign(mode="supremacy")   # k = 1 belongs to both modes
+    return pd.concat([df, base], ignore_index=True)
+
+
+def cmd_stretch() -> str:
+    """Choose the rating stretch. Rules fixed before running, validation seasons only:
+    1. mode: lowest pooled validation RPS at each mode's pooled optimum; within SELECT_TOL, the lower
+       validation O/U 2.5 log-loss.
+    2. stretch: within that mode, one pooled value unless a league's own optimum beats it on
+       validation by more than SELECT_TOL.
+    Test seasons are only reported."""
+    with Pool(4) as pool:
+        df = pd.concat(pool.map(_stretch_league, list(LEAGUES)), ignore_index=True)
+    df["res"] = np.where(df.fthg > df.ftag, "H", np.where(df.fthg < df.ftag, "A", "D"))
+    df["rps"] = M.rps_1x2(df.H.values, df.D.values, df.A.values, df.res.values)
+    goals = df.fthg + df.ftag
+    p = df.O25.clip(1e-6, 1 - 1e-6)
+    df["ll_o25"] = -np.where(goals > 2.5, np.log(p), np.log(1 - p))
+    df["part"] = np.where(df.season.isin(VALIDATION), "validation", "test")
+    tab = df.groupby(["league", "part", "mode", "stretch"]).agg(
+        rps=("rps", "mean"), ll_o25=("ll_o25", "mean"), draw=("D", "mean"), n=("rps", "size")).reset_index()
+    tab.to_csv(REPORTS_DIR / "stretch_grid.csv", index=False)
+    val = df[df.part == "validation"]
+    pooled = val.groupby(["mode", "stretch"])[["rps", "ll_o25"]].mean()
+    opt = {m: pooled.loc[m].rps.idxmin() for m in STRETCH_MODES}
+    cand = sorted(STRETCH_MODES, key=lambda m: pooled.loc[(m, opt[m])].rps)
+    mode = cand[0]
+    for m in cand[1:]:
+        if pooled.loc[(m, opt[m])].rps - pooled.loc[(mode, opt[mode])].rps <= SELECT_TOL and \
+                pooled.loc[(m, opt[m])].ll_o25 < pooled.loc[(mode, opt[mode])].ll_o25:
+            mode = m
+    k_pool = float(opt[mode])
+    lines = ["# Rating stretch", "",
+             "Rules, fixed before running, validation seasons 2016/17-2019/20 only: (1) mode with the lowest "
+             f"pooled validation RPS; within {SELECT_TOL}, the lower validation O/U 2.5 log-loss. (2) within "
+             f"that mode one pooled stretch, unless a league's own optimum beats it on validation by more than "
+             f"{SELECT_TOL} RPS. Test seasons (2020/21 on) are reported, never used to choose.", "",
+             "Pooled validation optimum per mode:", ""]
+    for m in STRETCH_MODES:
+        r = pooled.loc[(m, opt[m])]
+        lines.append(f"* {m}: stretch {opt[m]}, RPS {r.rps:.4f}, O/U 2.5 log-loss {r.ll_o25:.4f}"
+                     f" (no stretch: {pooled.loc[('all', 1.0)].rps:.4f}, {pooled.loc[('all', 1.0)].ll_o25:.4f})")
+    lines += ["", f"Chosen mode: **{mode}**, pooled stretch **{k_pool}**", "",
+              "| league | own optimum | chosen | val RPS s=1 | val RPS chosen | test RPS s=1 | test RPS chosen "
+              "| test O/U2.5 ll s=1 | chosen | test draw % s=1 | chosen | actual |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    chosen = {}
+    for lg in LEAGUES:
+        t = tab[(tab.league == lg) & (tab["mode"] == mode)].set_index(["part", "stretch"])
+        v, te = t.loc["validation"], t.loc["test"]
+        k_own = float(v.rps.idxmin())
+        k = k_own if v.rps[k_pool] - v.rps[k_own] > SELECT_TOL else k_pool
+        chosen[lg] = k
+        tt = df[(df.league == lg) & (df.part == "test") & (df.stretch == 1.0) & (df["mode"] == mode)]
+        lines.append(f"| {lg} | {k_own} | {k} | {v.rps[1.0]:.4f} | {v.rps[k]:.4f} | {te.rps[1.0]:.4f} | "
+                     f"{te.rps[k]:.4f} | {te.ll_o25[1.0]:.4f} | {te.ll_o25[k]:.4f} | {te.draw[1.0]:.1%} | "
+                     f"{te.draw[k]:.1%} | {(tt.res == 'D').mean():.1%} |")
+        bc_path = REPORTS_DIR / lg / "best_config.json"
+        bc = json.loads(bc_path.read_text())
+        bc.update(stretch=k, stretch_mode=mode, stretch_rule="see reports/stretch.md")
+        bc_path.write_text(json.dumps(bc, indent=2))
+    test = df[(df.part == "test") & (df["mode"] == mode)].copy()
+    test["k"] = test.league.map(chosen)
+    raw, new = test[test.stretch == 1.0], test[test.stretch == test.k]
+    lines += ["", f"All leagues, test: RPS {raw.rps.mean():.4f} at s=1 -> {new.rps.mean():.4f} chosen "
+              f"(n={len(raw)}); O/U 2.5 log-loss {raw.ll_o25.mean():.4f} -> {new.ll_o25.mean():.4f}.", "",
+              "Calibration on test, every home/draw/away probability:", "",
+              "| band | n (s=1 / chosen) | said (s=1) | happened | said (chosen) | happened |",
+              "|---|---|---|---|---|---|"]
+
+    def pairs(d):
+        pr = np.concatenate([d.H.values, d.D.values, d.A.values])
+        y = np.concatenate([(d.res == "H").values, (d.res == "D").values, (d.res == "A").values])
+        return pr, y
+    (p0, y0), (p1, y1) = pairs(raw), pairs(new)
+    edges = [0, .1, .2, .3, .4, .5, .6, .7, 1.0001]
+    for lo, hi in zip(edges, edges[1:]):
+        a, b = (p0 >= lo) & (p0 < hi), (p1 >= lo) & (p1 < hi)
+        lines.append(f"| {lo:.0%}-{min(hi, 1):.0%} | {a.sum()} / {b.sum()} | {p0[a].mean():.1%} | "
+                     f"{y0[a].mean():.1%} | {p1[b].mean():.1%} | {y1[b].mean():.1%} |")
+    out = "\n".join(lines) + "\n"
+    (REPORTS_DIR / "stretch.md").write_text(out)
+    return out
+
+
 def export_record() -> str:
     """Bundle every test-season prediction for the app's track record, with the app's own pick rule."""
     from fm.lite.predict import PICK_MARKETS, choose_pick
@@ -172,13 +299,16 @@ def export_record() -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser(prog="fm")
-    ap.add_argument("cmd", choices=["download", "build-db", "tune", "backtest", "predict", "compare", "export-params", "export-record", "all"])
+    ap.add_argument("cmd", choices=["download", "build-db", "tune", "backtest", "predict", "compare", "export-params", "export-record", "stretch", "all"])
     ap.add_argument("--league", default="eredivisie")
     ap.add_argument("--days", type=int, default=7, help="predict: days ahead")
     ap.add_argument("--json", default=None, help="predict: also write cards to this JSON file")
     a = ap.parse_args()
     if a.cmd == "export-params":
         print(export_params())
+        return
+    if a.cmd == "stretch":
+        print(cmd_stretch())
         return
     if a.cmd == "export-record":
         print(export_record())
