@@ -7,6 +7,7 @@ python -m fm backtest  --league eredivisie      # walk-forward with tuned config
 python -m fm predict   --league eredivisie      # upcoming fixtures: card per match + pick
 python -m fm export-record                       # test-season predictions -> fm/lite/backtest_record.csv.gz
 python -m fm stretch                             # choose the rating stretch on validation seasons, all leagues
+python -m fm draw                                # choose the draw boost on validation seasons, all leagues
 """
 from __future__ import annotations
 
@@ -45,7 +46,8 @@ def _cfg(params: dict) -> ModelConfig:
                        promoted_def=params.get("promoted_def", 0.15),
                        fit_rho=params["draw"] in ("rho", "both"),
                        fit_draw_inflation=params["draw"] in ("inflate", "both"),
-                       stretch=params.get("stretch", 1.0), stretch_mode=params.get("stretch_mode", "all"))
+                       stretch=params.get("stretch", 1.0), stretch_mode=params.get("stretch_mode", "all"),
+                       draw_boost=params.get("draw_boost", 0.0))
 
 
 def _score(args):
@@ -73,7 +75,7 @@ def export_params() -> str:
             out[lg] = dict(xi=b["xi"], xg_weight=b["xg_weight"], promoted_att=b["promoted_att"],
                            promoted_def=b["promoted_def"], fit_rho=b["draw"] in ("rho", "both"),
                            fit_draw_inflation=b["draw"] in ("inflate", "both"), stretch=b.get("stretch", 1.0),
-                           stretch_mode=b.get("stretch_mode", "all"))
+                           stretch_mode=b.get("stretch_mode", "all"), draw_boost=b.get("draw_boost", 0.0))
     body = json.dumps(out, indent=4).replace("true", "True").replace("false", "False")
     path = Path(__file__).parent / "lite" / "params.py"
     path.write_text('"""Per-league settings, tuned on 2016/17-2019/20 validation seasons.\n\n'
@@ -274,6 +276,119 @@ def cmd_stretch() -> str:
     return out
 
 
+DRAW_GRID = [0.0, 0.04, 0.08, 0.12, 0.16, 0.20, 0.25, 0.30]
+
+
+def _draw_league(league: str) -> pd.DataFrame:
+    """Walk-forward over validation + test seasons with the tuned config (stretch included); one fit per
+    week, every match scored at every draw boost. The boost only acts at prediction time."""
+    from dataclasses import replace
+    from fm.backtest import promoted_teams
+    from fm.model import dixon_coles as dc
+    from threadpoolctl import threadpool_limits
+    threadpool_limits(1)
+    best = json.loads((REPORTS_DIR / league / "best_config.json").read_text())
+    cfg = replace(_cfg(best), draw_boost=0.0)
+    matches = db.load_matches(league).sort_values("date").reset_index(drop=True)
+    promo = promoted_teams(matches)
+    rows = []
+    for season in VALIDATION + TEST:
+        sdf = matches[(matches.season == season) & matches.fthg.notna()]
+        wk = sdf.date.dt.isocalendar()
+        for _, block in sdf.groupby(wk.year.astype(str) + "-" + wk.week.astype(str).str.zfill(2), sort=True):
+            asof = block.date.min().normalize()
+            model = dc.fit(matches, asof, cfg, extra_teams=sorted(set(block.home) | set(block.away)),
+                           promoted=promo.get(season, set()))
+            for b in DRAW_GRID:
+                mb = replace(model, cfg=replace(cfg, draw_boost=b))
+                for r in block.itertuples(index=False):
+                    P = mb.score_matrix(r.home, r.away)
+                    n = P.shape[0]
+                    tot = np.add.outer(np.arange(n), np.arange(n))
+                    rows.append({"league": league, "season": season, "match_id": r.match_id, "boost": b,
+                                 "H": float(np.tril(P, -1).sum()), "A": float(np.triu(P, 1).sum()),
+                                 "D": float(np.trace(P)), "O25": float(P[tot > 2.5].sum()),
+                                 "o_h": r.o_h, "o_d": r.o_d, "o_a": r.o_a, "fthg": r.fthg, "ftag": r.ftag})
+    return pd.DataFrame(rows)
+
+
+def cmd_draw() -> str:
+    """Choose the draw boost. Rules fixed before running, validation seasons only, with each league's
+    tuned settings and stretch in place:
+    1. one pooled boost: the grid value with the lowest pooled validation RPS;
+    2. a league gets its own optimum only if that beats the pooled value on its validation RPS by more
+       than SELECT_TOL.
+    Test seasons are only reported."""
+    with Pool(4) as pool:
+        df = pd.concat(pool.map(_draw_league, list(LEAGUES)), ignore_index=True)
+    df["res"] = np.where(df.fthg > df.ftag, "H", np.where(df.fthg < df.ftag, "A", "D"))
+    df["rps"] = M.rps_1x2(df.H.values, df.D.values, df.A.values, df.res.values)
+    goals = df.fthg + df.ftag
+    p = df.O25.clip(1e-6, 1 - 1e-6)
+    df["ll_o25"] = -np.where(goals > 2.5, np.log(p), np.log(1 - p))
+    df["ll_1x2"] = -np.log(np.select([df.res == "H", df.res == "D"], [df.H, df.D], df.A).clip(1e-12, 1))
+    ok = df[["o_h", "o_d", "o_a"]].notna().all(axis=1)
+    inv = 1 / df[["o_h", "o_d", "o_a"]]
+    df["book_D"] = np.where(ok, inv.o_d / inv.sum(axis=1), np.nan)
+    df["part"] = np.where(df.season.isin(VALIDATION), "validation", "test")
+    tab = df.groupby(["league", "part", "boost"]).agg(
+        rps=("rps", "mean"), ll_1x2=("ll_1x2", "mean"), ll_o25=("ll_o25", "mean"), draw=("D", "mean"),
+        n=("rps", "size")).reset_index()
+    tab.to_csv(REPORTS_DIR / "draw_grid.csv", index=False)
+    val = df[df.part == "validation"]
+    pooled = val.groupby("boost")[["rps", "ll_o25"]].mean()
+    b_pool = float(pooled.rps.idxmin())
+    lines = ["# Draw boost", "",
+             "Every draw scoreline is multiplied by (1 + boost) at prediction time and the matrix renormalised, "
+             "on top of each league's fitted draw settings and the 1.2 stretch. Rules, fixed before running, "
+             "validation seasons 2016/17-2019/20 only: (1) one pooled boost, the grid value with the lowest pooled "
+             f"validation RPS; (2) a league gets its own optimum only if it beats the pooled value on its "
+             f"validation RPS by more than {SELECT_TOL}. Test seasons (2020/21 on) are reported, never used "
+             "to choose.", "",
+             "Pooled validation, by boost:", "", "| boost | RPS | O/U 2.5 log-loss |", "|---|---|---|"]
+    for b, r in pooled.iterrows():
+        lines.append(f"| {b:.2f} | {r.rps:.4f} | {r.ll_o25:.4f} |")
+    lines += ["", f"Pooled boost: **{b_pool:.2f}**", "",
+              "| league | own optimum | chosen | val RPS b=0 | val RPS chosen | test RPS b=0 | test RPS chosen "
+              "| test 1X2 log-loss b=0 | chosen | test O/U2.5 ll b=0 | chosen | test draw % b=0 | chosen "
+              "| Bet365 | actual |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    chosen = {}
+    for lg in LEAGUES:
+        t = tab[tab.league == lg].set_index(["part", "boost"])
+        v, te = t.loc["validation"], t.loc["test"]
+        b_own = float(v.rps.idxmin())
+        b = b_own if v.rps[b_pool] - v.rps[b_own] > SELECT_TOL else b_pool
+        chosen[lg] = b
+        tt = df[(df.league == lg) & (df.part == "test") & (df.boost == 0.0)]
+        lines.append(f"| {lg} | {b_own:.2f} | {b:.2f} | {v.rps[0.0]:.4f} | {v.rps[b]:.4f} | {te.rps[0.0]:.4f} | "
+                     f"{te.rps[b]:.4f} | {te.ll_1x2[0.0]:.4f} | {te.ll_1x2[b]:.4f} | {te.ll_o25[0.0]:.4f} | "
+                     f"{te.ll_o25[b]:.4f} | {te.draw[0.0]:.1%} | {te.draw[b]:.1%} | {tt.book_D.mean():.1%} | "
+                     f"{(tt.res == 'D').mean():.1%} |")
+        bc_path = REPORTS_DIR / lg / "best_config.json"
+        bc = json.loads(bc_path.read_text())
+        bc.update(draw_boost=b, draw_boost_rule="see reports/draw.md")
+        bc_path.write_text(json.dumps(bc, indent=2))
+    test = df[df.part == "test"].copy()
+    test["b"] = test.league.map(chosen)
+    raw, new = test[test.boost == 0.0], test[test.boost == test.b]
+    lines += ["", f"All leagues, test (n={len(raw)}): RPS {raw.rps.mean():.4f} -> {new.rps.mean():.4f}; "
+              f"1X2 log-loss {raw.ll_1x2.mean():.4f} -> {new.ll_1x2.mean():.4f}; O/U 2.5 log-loss "
+              f"{raw.ll_o25.mean():.4f} -> {new.ll_o25.mean():.4f}; draw % {raw.D.mean():.1%} -> {new.D.mean():.1%} "
+              f"(Bet365 {raw.book_D.mean():.1%}, actual {(raw.res == 'D').mean():.1%}).", "",
+              "Draw calibration on test (every match's draw probability):", "",
+              "| band | n (b=0 / chosen) | said (b=0) | happened | said (chosen) | happened |",
+              "|---|---|---|---|---|---|"]
+    edges = [0, .2, .25, .3, 1.0001]
+    for lo, hi in zip(edges, edges[1:]):
+        a, c = raw[(raw.D >= lo) & (raw.D < hi)], new[(new.D >= lo) & (new.D < hi)]
+        lines.append(f"| {lo:.0%}-{min(hi, 1):.0%} | {len(a)} / {len(c)} | {a.D.mean():.1%} | "
+                     f"{(a.res == 'D').mean():.1%} | {c.D.mean():.1%} | {(c.res == 'D').mean():.1%} |")
+    out = "\n".join(lines) + "\n"
+    (REPORTS_DIR / "draw.md").write_text(out)
+    return out
+
+
 def export_record() -> str:
     """Bundle every test-season prediction for the app's track record, with the app's own pick rule."""
     from fm.lite.predict import PICK_MARKETS, choose_pick
@@ -299,7 +414,7 @@ def export_record() -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser(prog="fm")
-    ap.add_argument("cmd", choices=["download", "build-db", "tune", "backtest", "predict", "compare", "export-params", "export-record", "stretch", "all"])
+    ap.add_argument("cmd", choices=["download", "build-db", "tune", "backtest", "predict", "compare", "export-params", "export-record", "stretch", "draw", "all"])
     ap.add_argument("--league", default="eredivisie")
     ap.add_argument("--days", type=int, default=7, help="predict: days ahead")
     ap.add_argument("--json", default=None, help="predict: also write cards to this JSON file")
@@ -309,6 +424,9 @@ def main() -> None:
         return
     if a.cmd == "stretch":
         print(cmd_stretch())
+        return
+    if a.cmd == "draw":
+        print(cmd_draw())
         return
     if a.cmd == "export-record":
         print(export_record())

@@ -17,7 +17,7 @@ from datetime import date
 # Settings chosen on validation seasons 2016/17-2019/20 (reports/eredivisie/best_config.json)
 DEFAULTS = dict(xi=0.001, window_days=1095, prior_sd=0.35, promoted_att=-0.20, promoted_def=0.15,
                 xg_weight=0.4, max_goals=10, fit_rho=True, fit_draw_inflation=False, stretch=1.0,
-                stretch_mode="all")
+                stretch_mode="all", draw_boost=0.0)
 
 GH_X = [-3.7504397177257425, -2.366759410734541, -1.1544053947399682, 0.0,
         1.1544053947399682, 2.366759410734541, 3.7504397177257425]
@@ -120,6 +120,11 @@ class LiteModel:
     delta: float = 0.0
     stretch: float = 1.0      # stretches team ratings at prediction time, as in the numpy model
     stretch_mode: str = "all"
+    draw_boost: float = 0.0   # extra draw weight at prediction time, as in the numpy model
+
+    @property
+    def delta_pred(self) -> float:
+        return (1 + self.delta) * (1 + self.draw_boost) - 1
 
     def _x(self, home: str, away: str):
         n, ix = len(self.teams), {t: i for i, t in enumerate(self.teams)}
@@ -163,7 +168,7 @@ class LiteModel:
                 z0, z1 = xj, xi_
                 eh = mh + l11 * z0
                 ea = ma + l21 * z0 + l22 * z1
-                M = dc_matrix(math.exp(eh), math.exp(ea), self.rho, G, self.delta)
+                M = dc_matrix(math.exp(eh), math.exp(ea), self.rho, G, self.delta_pred)
                 for x in range(G + 1):
                     row, arow = M[x], acc[x]
                     for y in range(G + 1):
@@ -179,7 +184,7 @@ class LiteModel:
         H, D, A = [], [], []
         for _ in range(n):
             z0, z1 = rng.gauss(0, 1), rng.gauss(0, 1)
-            M = dc_matrix(math.exp(mh + l11 * z0), math.exp(ma + l21 * z0 + l22 * z1), self.rho, self.G, self.delta)
+            M = dc_matrix(math.exp(mh + l11 * z0), math.exp(ma + l21 * z0 + l22 * z1), self.rho, self.G, self.delta_pred)
             h, d, a = outcome_probs(M)
             H.append(h); D.append(d); A.append(a)
         out = {}
@@ -333,7 +338,8 @@ def fit(matches: list[Match], asof: date, extra_teams=(), promoted=frozenset(), 
             num_h += w * m.hthg; den_h += w * m.fthg; num_a += w * m.htag; den_a += w * m.ftag
     s_h = num_h / den_h if den_h else 0.44
     s_a = num_a / den_a if den_a else 0.44
-    return LiteModel(teams, theta, L, rho, s_h, s_a, G, len(tr), delta, cfg["stretch"], cfg["stretch_mode"])
+    return LiteModel(teams, theta, L, rho, s_h, s_a, G, len(tr), delta, cfg["stretch"], cfg["stretch_mode"],
+                     cfg["draw_boost"])
 
 
 # --------------------------------------------------------------------------- markets
