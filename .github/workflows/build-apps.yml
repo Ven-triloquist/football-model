@@ -19,6 +19,8 @@ concurrency:
 
 env:
   FLET_VERSION: "1.1.4"
+  # v0.2.0 tag -> 0.2.0; any other build -> 0.2.<run number>
+  APP_VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('0.2.{0}', github.run_number) }}
   PYTHONUTF8: "1"
 
 jobs:
@@ -50,16 +52,20 @@ jobs:
         run: >
           flet build apk --yes --no-rich-output
           --org io.github.ventriloquist --product "Football model"
-          --build-number ${{ github.run_number }} --build-version 0.2.${{ github.run_number }}
+          --build-number ${{ github.run_number }} --build-version "${APP_VERSION#v}"
           --android-signing-key-store "$RUNNER_TEMP/upload.jks"
           --android-signing-key-store-password "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
           --android-signing-key-password "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
           --android-signing-key-alias "${{ secrets.ANDROID_KEY_ALIAS }}"
-      - run: ls -la app/build/apk
+      - name: Name the APK
+        run: |
+          ls -la app/build/apk
+          mkdir -p dist
+          cp app/build/apk/*.apk "dist/football-model-${APP_VERSION#v}.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: football-model-android
-          path: app/build/apk/*.apk
+          path: dist/*.apk
 
   windows:
     needs: test
@@ -73,18 +79,28 @@ jobs:
         shell: pwsh
         run: Copy-Item -Recurse fm/lite app/src/fm_lite
       - name: Build Windows app
+        shell: pwsh
         working-directory: app
         run: >
           flet build windows --yes --no-rich-output
           --org io.github.ventriloquist --product "Football model"
-          --build-number ${{ github.run_number }} --build-version 0.2.${{ github.run_number }}
-      - name: Zip
+          --build-number ${{ github.run_number }} --build-version $($env:APP_VERSION.TrimStart('v'))
+      - name: Windows installer (single setup.exe) and portable zip
         shell: pwsh
-        run: Compress-Archive -Path app/build/windows/* -DestinationPath football-model-windows.zip
+        run: |
+          $ver = "$env:APP_VERSION".TrimStart("v")
+          $exe = (Get-ChildItem app/build/windows -Filter *.exe | Select-Object -First 1).Name
+          if (-not $exe) { throw "no .exe in app/build/windows" }
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DAppVersion=$ver" "/DAppExe=$exe" "/DSourceDir=$PWD\app\build\windows" app\installer.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+          Compress-Archive -Path app/build/windows/* -DestinationPath "dist/football-model-$ver-windows-portable.zip"
+          Get-ChildItem dist
       - uses: actions/upload-artifact@v4
         with:
           name: football-model-windows
-          path: football-model-windows.zip
+          path: dist/*
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')

@@ -41,15 +41,20 @@ settings from `fm/lite/params.py`.
 
 ### Getting the apps
 
-The apps are built by GitHub Actions (`.github/workflows/build-apps.yml`), no local Flutter/Android SDK needed:
+The apps are built by GitHub Actions (`.github/workflows/build-apps.yml`), no local Flutter/Android SDK needed.
 
-1. GitHub → **Actions** → **Build apps** → **Run workflow** (or push a tag `v0.2.0` to also create a Release).
-2. When it finishes (~20 min), download the artifacts from the run page:
-   * `football-model-android` → the `.apk`. On the phone allow "install unknown apps" for your browser/files app and open it.
-   * `football-model-windows` → unzip, run `football-model.exe`. Windows SmartScreen will warn
-     ("unrecognised app", the exe is not code-signed) → *More info* → *Run anyway*.
-3. Updates: run the workflow again and install over the old app. The APK is always signed with the
-   same key (repo secrets `ANDROID_KEYSTORE_*`), so the pick log survives updates.
+**Download:** GitHub → **Releases** → latest version. The files download as they are, no zip:
+
+* `football-model-<version>.apk`: open it on the phone and allow "install unknown apps" for your browser or files app.
+* `football-model-<version>-setup.exe`: Windows installer. It installs for your user only (no admin prompt),
+  adds a Start-menu entry and replaces an older version. SmartScreen will warn the first time, because the
+  installer is not code-signed: *More info* → *Run anyway*.
+* `football-model-<version>-windows-portable.zip`: the same Windows app without installing. Unzip and run the `.exe`.
+
+**New release:** push a version tag, e.g. `git tag v0.3.0 && git push origin v0.3.0`. About 20 minutes later
+the release appears with all three files. Builds from pull requests or **Run workflow** only produce
+expiring, zipped build artifacts on the run page. Install a new release over the old one: the APK is
+always signed with the same key (repo secrets `ANDROID_KEYSTORE_*`), so the pick log survives updates.
 
 Local desktop run without building: `pip install flet==1.1.4 && flet run app/src/main.py`.
 
