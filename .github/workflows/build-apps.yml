@@ -57,6 +57,14 @@ jobs:
           --android-signing-key-store-password "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
           --android-signing-key-password "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
           --android-signing-key-alias "${{ secrets.ANDROID_KEY_ALIAS }}"
+      # Fails the build if the APK isn't signed with the football-model release key
+      # (an APK signed with another key would refuse to install as an update).
+      - name: Check signing certificate
+        run: |
+          set -o pipefail
+          APKSIGNER=$(ls "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs app/build/apk/*.apk | tee certs.txt
+          grep -qi "9f286b6873c49409415fd40db746444f8b832bb34ee6bac2359ededbe19d1071" certs.txt
       - name: Name the APK
         run: |
           ls -la app/build/apk
