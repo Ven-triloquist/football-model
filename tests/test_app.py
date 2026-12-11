@@ -49,16 +49,27 @@ def test_card_view_builds():
     assert isinstance(app.card_view(_card()), ft.Card)
 
 
-def test_main_renders_cards(monkeypatch, tmp_path):
+def test_main_renders_both_screens(monkeypatch, tmp_path):
+    from datetime import date
+    from types import SimpleNamespace
     app = _load_app()
     monkeypatch.setenv("FM_CACHE_DIR", str(tmp_path))
     meta = {"asof": "2026-12-06", "n_train": 900, "backtested": True, "league": "eredivisie", "rho": -0.05}
-    monkeypatch.setattr(app.predict, "build_cards", lambda league, **k: ([_card(), _card()], meta))
+    today = date.today().isoformat()
+    cards = [_card(), _card()]
+    for c in cards:
+        c.date, c.time = today, ""     # no kick-off time: counts as today in any time zone
+    monkeypatch.setattr(app.data, "prefetch", lambda *a, **k: {})
+    monkeypatch.setattr(app.predict, "build_cards",
+                        lambda league, *a, **k: (cards if league == "eredivisie" else [], meta))
     page = FakePage()
     app.main(page)
     body = page.controls[-1]
-    assert len(body.controls) == 2 and isinstance(body.controls[0], ft.Card)
-    assert "Model as of 2026-12-06" in page.controls[1].value
+    assert [type(c) for c in body.controls] == [ft.Text, ft.Card, ft.Card]   # day header + 2 cards
+    assert page.controls[1].value.startswith("Updated")
+    page.navigation_bar.on_change(SimpleNamespace(control=SimpleNamespace(selected_index=1)))
+    texts = [c.content.content.controls[0].value for c in body.controls if isinstance(c, ft.Card)]
+    assert texts[:3] == ["Model vs bookmaker", "Picks", "Do the percentages come true?"]
 
 
 def test_download_tries_next_verifier_on_certificate_error(monkeypatch):

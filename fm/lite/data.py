@@ -9,7 +9,8 @@ import sys
 import time
 import urllib.parse
 import urllib.request
-from datetime import date, datetime
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from .engine import Match
@@ -165,7 +166,7 @@ def _learn_intermediates(host: str, port: int = 443) -> bool:
 
 
 def _download(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "football-model/0.2.1"})
+    req = urllib.request.Request(url, headers={"User-Agent": "football-model/0.3.0"})
     last = None
     for attempt in range(2):
         for ctx in _ssl_contexts():
@@ -240,6 +241,29 @@ def parse_rows(body: bytes, division: str | None = None, season: str = "") -> li
     return out
 
 
+def uk_to_utc(d: date, hhmm: str) -> datetime | None:
+    """football-data.co.uk kick-off times are UK local time (GMT, or BST in summer)."""
+    try:
+        h, m = (int(x) for x in hhmm.strip().split(":"))
+    except (ValueError, AttributeError):
+        return None
+
+    def last_sunday(year: int, month: int) -> date:
+        d31 = date(year, month, 31)
+        return d31 - timedelta(days=(d31.weekday() + 1) % 7)
+
+    naive = datetime(d.year, d.month, d.day, h, m)
+    bst = (datetime.combine(last_sunday(d.year, 3), datetime.min.time()).replace(hour=1) <= naive
+           < datetime.combine(last_sunday(d.year, 10), datetime.min.time()).replace(hour=2))
+    return (naive - timedelta(hours=1 if bst else 0)).replace(tzinfo=timezone.utc)
+
+
+def kickoff_local(d: date, hhmm: str) -> datetime | None:
+    """Kick-off in this device's own time zone (naive), or None without a time."""
+    utc = uk_to_utc(d, hhmm)
+    return utc.astimezone().replace(tzinfo=None) if utc else None
+
+
 def season_code(start_year: int) -> str:
     return f"{start_year % 100:02d}{(start_year + 1) % 100:02d}"
 
@@ -248,18 +272,27 @@ def current_season_start(today: date) -> int:
     return today.year if today.month >= 7 else today.year - 1
 
 
-def load_history(league: str, today: date, n_seasons: int = 4, cache: Path | None = None) -> list[Match]:
-    cache = cache or default_cache_dir()
+def _season_files(league: str, today: date, n_seasons: int, cache: Path) -> list[tuple[str, str, Path, float]]:
     code = LEAGUES[league][0]
     start = current_season_start(today)
-    matches, last_error = [], None
+    out = []
     for y in range(start - n_seasons + 1, start + 1):
         s = season_code(y)
-        url = f"{BASE}/mmz4281/{s}/{code}.csv"
         # past seasons never change: keep for a year; current season: refresh every 6 h
-        age = 6.0 if y == start else 24 * 365
+        out.append((s, f"{BASE}/mmz4281/{s}/{code}.csv", cache / league / f"{code}_{s}.csv",
+                    6.0 if y == start else 24 * 365))
+    return out
+
+
+def load_history(league: str, today: date, n_seasons: int = 4, cache: Path | None = None) -> list[Match]:
+    cache = cache or default_cache_dir()
+    files = _season_files(league, today, n_seasons, cache)
+    with ThreadPoolExecutor(max_workers=len(files)) as pool:   # downloads overlap; parsing stays in order
+        futures = [pool.submit(fetch, url, path, age) for _, url, path, age in files]
+    matches, last_error = [], None
+    for (s, *_), fut in zip(files, futures):
         try:
-            body = fetch(url, cache / league / f"{code}_{s}.csv", max_age_h=age)
+            body = fut.result()
         except Exception as e:
             last_error = e   # a single missing season is fine (e.g. a new season's file not yet up)
             continue
@@ -267,6 +300,29 @@ def load_history(league: str, today: date, n_seasons: int = 4, cache: Path | Non
     if not matches and last_error is not None:
         raise last_error   # nothing downloaded at all: report it instead of fitting on no data
     return sorted(matches, key=lambda m: m.date)
+
+
+def prefetch(leagues, today: date, n_seasons: int = 4, cache: Path | None = None,
+             force_current: bool = False) -> dict[str, Exception]:
+    """Download every stale file for these leagues at once. Returns {league: error} for failures.
+
+    `force_current` re-downloads the current season and the fixtures even when the cache is fresh.
+    """
+    cache = cache or default_cache_dir()
+    jobs = [("fixtures", f"{BASE}/fixtures.csv", cache / "fixtures.csv", 0.0 if force_current else 3.0)]
+    for lg in leagues:
+        files = _season_files(lg, today, n_seasons, cache)
+        for i, (_, url, path, age) in enumerate(files):
+            jobs.append((lg, url, path, 0.0 if force_current and i == len(files) - 1 else age))
+    errors: dict[str, Exception] = {}
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futures = [(lg, pool.submit(fetch, url, path, age)) for lg, url, path, age in jobs]
+    for lg, fut in futures:
+        try:
+            fut.result()
+        except Exception as e:
+            errors.setdefault(lg, e)
+    return errors
 
 
 def load_fixtures(league: str, today: date, cache: Path | None = None) -> list[Match]:
