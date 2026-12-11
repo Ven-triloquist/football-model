@@ -1,0 +1,122 @@
+name: Build apps
+
+# Run manually (Actions tab -> Build apps -> Run workflow) or push a tag like v0.2.0
+# to also publish a GitHub Release with the APK and the Windows zip attached.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths: ["app/**", "fm/lite/**", ".github/workflows/build-apps.yml"]
+
+permissions:
+  contents: write
+
+# A newer push to the same branch cancels a build still in progress (saves Actions minutes).
+concurrency:
+  group: build-apps-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLET_VERSION: "1.1.4"
+  # v0.2.0 tag -> 0.2.0; any other build -> 0.2.<run number>
+  APP_VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('0.2.{0}', github.run_number) }}
+  PYTHONUTF8: "1"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt flet==$FLET_VERSION
+      - run: pytest -q
+
+  android:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install flet==$FLET_VERSION
+      - name: Bundle the predictor into the app
+        run: cp -r fm/lite app/src/fm_lite
+      - name: Restore signing key
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
+      - name: Build APK
+        working-directory: app
+        run: >
+          flet build apk --yes --no-rich-output
+          --org io.github.ventriloquist --product "Football model"
+          --build-number ${{ github.run_number }} --build-version "${APP_VERSION#v}"
+          --android-signing-key-store "$RUNNER_TEMP/upload.jks"
+          --android-signing-key-store-password "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
+          --android-signing-key-password "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
+          --android-signing-key-alias "${{ secrets.ANDROID_KEY_ALIAS }}"
+      # Fails the build if the APK isn't signed with the football-model release key
+      # (an APK signed with another key would refuse to install as an update).
+      - name: Check signing certificate
+        run: |
+          set -o pipefail
+          APKSIGNER=$(ls "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs app/build/apk/*.apk | tee certs.txt
+          grep -qi "9f286b6873c49409415fd40db746444f8b832bb34ee6bac2359ededbe19d1071" certs.txt
+      - name: Name the APK
+        run: |
+          ls -la app/build/apk
+          mkdir -p dist
+          cp app/build/apk/*.apk "dist/football-model-${APP_VERSION#v}.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: football-model-android
+          path: dist/*.apk
+
+  windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install flet==${{ env.FLET_VERSION }}
+      - name: Bundle the predictor into the app
+        shell: pwsh
+        run: Copy-Item -Recurse fm/lite app/src/fm_lite
+      - name: Build Windows app
+        shell: pwsh
+        working-directory: app
+        run: >
+          flet build windows --yes --no-rich-output
+          --org io.github.ventriloquist --product "Football model"
+          --build-number ${{ github.run_number }} --build-version $($env:APP_VERSION.TrimStart('v'))
+      - name: Windows installer (single setup.exe) and portable zip
+        shell: pwsh
+        run: |
+          $ver = "$env:APP_VERSION".TrimStart("v")
+          $exe = (Get-ChildItem app/build/windows -Filter *.exe | Select-Object -First 1).Name
+          if (-not $exe) { throw "no .exe in app/build/windows" }
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DAppVersion=$ver" "/DAppExe=$exe" "/DSourceDir=$PWD\app\build\windows" app\installer.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+          Compress-Archive -Path app/build/windows/* -DestinationPath "dist/football-model-$ver-windows-portable.zip"
+          Get-ChildItem dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: football-model-windows
+          path: dist/*
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
