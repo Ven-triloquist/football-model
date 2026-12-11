@@ -123,10 +123,6 @@ def card_view(c: "predict.Card", now: datetime | None = None, show_day: bool = F
     ]
     if c.promoted:
         rows.append(ft.Text(f"Promoted: {', '.join(c.promoted)} – ratings less certain", size=12, color=MUTED))
-    if c.values:
-        flags = " · ".join(f"{v['market']} @ {v['odds']:.2f} ({v['edge'] * 100:+.0f}%)" for v in c.values)
-        rows.append(ft.Text(f"Model vs odds: {flags}. Not a betting signal – see Track record.",
-                            size=11, color=MUTED))
     return ft.Card(content=ft.Container(content=ft.Column(rows, spacing=8), padding=14))
 
 
@@ -195,7 +191,7 @@ def band_rows(bands: list[dict]) -> list[ft.Control]:
 
 
 def summary_sections(s: dict, source: str) -> list[ft.Control]:
-    vb, bets, picks = s["vs_book"], s["bets"], s["picks"]
+    vb, picks = s["vs_book"], s["picks"]
     out: list[ft.Control] = []
     # 1. bookmaker comparison first
     if vb["n"]:
@@ -209,13 +205,6 @@ def summary_sections(s: dict, source: str) -> list[ft.Control]:
                     f"model {vb['rps_model']:.4f} · bookmaker {vb['rps_book']:.4f} (Bet365, margin removed). "
                     f"The model was closer in {pct(vb['model_closer'])} of matches.", size=12),
         ]
-        if bets["n"]:
-            ci = (f" (90% range {bets['roi_lo']:+.1%} to {bets['roi_hi']:+.1%})"
-                  if bets["roi_lo"] is not None else "")
-            rows.append(ft.Text(
-                f"Betting every 'model vs odds' flag at those odds, 1 unit each: {bets['n']:,} bets, "
-                f"{bets['profit']:+,.0f} units, return {bets['roi']:+.1%}{ci}.",
-                size=12, color=GOOD_C if bets["roi"] > 0 else BAD_C))
         out.append(_section("Model vs bookmaker", rows))
         dg = s.get("disagree") or {}
         if dg.get("n"):
@@ -227,7 +216,7 @@ def summary_sections(s: dict, source: str) -> list[ft.Control]:
                         f"(error: model {dg['rps_model']:.4f} · Bet365 {dg['rps_book']:.4f}).",
                         size=12, color=BAD_C if book_better else GOOD_C),
                 ft.Text("So a big gap usually means the model is missing something – often team news – "
-                        "rather than a bargain. The match cards mark these matches.", size=11, color=MUTED),
+                        "rather than the bookmaker being wrong. The match cards mark these matches.", size=11, color=MUTED),
             ]))
     else:
         out.append(_section("Model vs bookmaker", [ft.Text(

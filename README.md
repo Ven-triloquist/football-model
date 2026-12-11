@@ -33,8 +33,6 @@ fits the backtested model on the device and prints one card per upcoming match:
 * **PICK**: the most likely of ~20 markets (1X2, totals, team totals, BTTS, half goals) at or below 80%
 * Bet365's home/draw/away % (margin removed) under the model's, and a "check team news" note when the two
   differ by 10 points or more on one outcome (in the backtest Bet365 was closer in about 60% of those matches)
-* "model vs odds" flags where the model's EV at Bet365 prices is ≥5%. These are shown for
-  transparency only: in the backtest such edges *lost* money.
 * a pick log that settles itself from later results
 
 The apps have two screens:
@@ -49,8 +47,7 @@ The apps have two screens:
     pick rule.
   * *Live*: the predictions this device saved before kick-off.
 
-  Both show, in this order: model vs bookmaker (RPS against Bet365 with the margin removed, and the return
-  from betting every "model vs odds" flag), the matches where the two disagreed by 10+ points, the picks (hit rate vs claimed, by band), whether the
+  Both show, in this order: model vs bookmaker (RPS against Bet365 with the margin removed), the matches where the two disagreed by 10+ points, the picks (hit rate vs claimed, by band), whether the
   home/draw/away percentages come true, then every match with filters for league, period and hits/misses.
 
 `tests/test_lite_parity.py` checks the predictor against the backtested numpy model (ratings to
@@ -139,7 +136,7 @@ Local desktop run without building: `pip install flet==1.1.4 && flet run app/src
 * **Model vs bookmaker, match by match (0.5.0).** When the model and Bet365 (margin removed) differ by
   10 points or more on the home win, draw or away win (14% of test matches), Bet365 was closer in about
   60% of them, and more often the bigger the gap. A big gap usually means the model is missing something,
-  such as team news, rather than a bargain. The app shows Bet365's numbers on every card and marks these
+  such as team news, rather than the bookmaker being wrong. The app shows Bet365's numbers on every card and marks these
   matches.
 * **Settings differ by league, but mostly within noise.** Validation RPS is flat across the top settings
   (the best eight Eredivisie settings span 0.0005 RPS), so the per-league choices
