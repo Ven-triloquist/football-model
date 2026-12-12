@@ -1,20 +1,27 @@
 # Live record
 
-Updated Sat 12 Dec 16:37 UTC (13:37 Suriname) by the scheduled job, app model v0.8.0.
+Updated Sat 12 Dec 19:16 UTC (16:16 Suriname) by the scheduled job, app model v0.8.0.
 Every match is saved before kick-off and never changed after it. Results: football-data.org when available (provisional), football-data.co.uk final.
 
-* Saved: 60 matches, settled: 6
-* Picks that came true: 4 of 6 (67%); the model claimed 78%
-* Home/draw/away error (RPS, lower is better): model 0.1914, Bet365 0.1865 over 6 matches
+* Saved: 60 matches, settled: 13
+* Picks that came true: 8 of 13 (62%); the model claimed 77%
+* Home/draw/away error (RPS, lower is better): model 0.1885, Bet365 0.1844 over 13 matches
 
 ## Latest results
 
 | Date | Match | H / D / A | Pick | Score | |
 |---|---|---|---|---|---|
+| 2026-12-12 | Villarreal v Vallecano | 63% / 21% / 16% | Over 1.5 goals 79% | 2.0-0.0 | ✅ |
 | 2026-12-12 | Stuttgart v Union Berlin | 65% / 20% / 15% | Goal in the 1st half 80% | 2.0-1.0 | ✅ |
+| 2026-12-12 | Paris SG v Paris FC | 62% / 19% / 18% | Goal in the 1st half 74% | 2.0-0.0 | ✅ |
 | 2026-12-12 | Paderborn v Elversberg | 46% / 24% / 31% | Goal in the 1st half 78% | 1.0-4.0 | ✅ |
+| 2026-12-12 | Liverpool v Leeds | 56% / 24% / 20% | Goal in the 1st half 73% | 0.0-0.0 | ❌ |
 | 2026-12-12 | Levante v Alaves | 39% / 26% / 35% | Goal in the 2nd half 78% | 3.0-3.0 | ✅ |
+| 2026-12-12 | Lecce v Sassuolo | 37% / 26% / 37% | Goal in the 2nd half 76% | 0.0-1.0 | ❌ |
+| 2026-12-12 | Ipswich v Newcastle | 19% / 21% / 60% | Goal in the 1st half 76% | 0.0-3.0 | ✅ |
+| 2026-12-12 | Fulham v Brentford | 38% / 27% / 35% | Goal in the 2nd half 80% | 0.0-2.0 | ❌ |
 | 2026-12-12 | FC Koln v RB Leipzig | 31% / 25% / 44% | FC Koln under 2.5 goals 79% | 4.0-1.0 | ❌ |
+| 2026-12-12 | Estoril v Santa Clara | 33% / 27% / 40% | Under 3.5 goals 78% | 2.0-0.0 | ✅ |
 | 2026-12-12 | Dortmund v Augsburg | 58% / 23% / 19% | Goal in the 1st half 76% | 5.0-2.0 | ✅ |
 | 2026-12-12 | Cagliari v Venezia | 46% / 26% / 28% | Cagliari to score 75% | 0.0-0.0 | ❌ |
 
@@ -26,22 +33,15 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | 2026-12-12 | Betis v Santander | 73% / 14% / 13% | Betis over 1.5 goals 78% |
 | 2026-12-12 | Brest v Troyes | 59% / 20% / 21% | Over 1.5 goals 80% |
 | 2026-12-12 | Como v Bologna | 51% / 25% / 24% | Como under 2.5 goals 79% |
-| 2026-12-12 | Estoril v Santa Clara | 33% / 27% / 40% | Under 3.5 goals 78% |
-| 2026-12-12 | Fulham v Brentford | 38% / 27% / 35% | Goal in the 2nd half 80% |
 | 2026-12-12 | Gil Vicente v Sp Lisbon | 13% / 19% / 68% | Over 1.5 goals 78% |
 | 2026-12-12 | Heerenveen v Go Ahead Eagles | 45% / 24% / 31% | Go Ahead Eagles to score 77% |
-| 2026-12-12 | Ipswich v Newcastle | 19% / 21% / 60% | Goal in the 1st half 76% |
 | 2026-12-12 | Le Havre v Le Mans | 37% / 23% / 40% | Le Mans under 2.5 goals 80% |
-| 2026-12-12 | Lecce v Sassuolo | 37% / 26% / 37% | Goal in the 2nd half 76% |
-| 2026-12-12 | Liverpool v Leeds | 56% / 24% / 20% | Goal in the 1st half 73% |
 | 2026-12-12 | M'gladbach v Ein Frankfurt | 36% / 25% / 39% | Goal in the 1st half 80% |
 | 2026-12-12 | Malaga v Barcelona | 3% / 5% / 92% | Over 1.5 2nd-half goals 79% |
 | 2026-12-12 | Man City v Chelsea | 60% / 21% / 18% | Goal in the 1st half 77% |
 | 2026-12-12 | Maritimo v Rio Ave | 40% / 24% / 35% | Goal in the 2nd half 78% |
 | 2026-12-12 | Nice v Lens | 33% / 22% / 45% | Nice to score 75% |
-| 2026-12-12 | Paris SG v Paris FC | 62% / 19% / 18% | Goal in the 1st half 74% |
 | 2026-12-12 | Utrecht v For Sittard | 57% / 23% / 21% | Goal in the 1st half 75% |
-| 2026-12-12 | Villarreal v Vallecano | 63% / 21% / 16% | Over 1.5 goals 79% |
 | 2026-12-12 | Zwolle v Excelsior | 42% / 25% / 33% | Zwolle to score 79% |
 | 2026-12-13 | AZ Alkmaar v Nijmegen | 46% / 24% / 30% | Goal in the 1st half 76% |
 | 2026-12-13 | Ajax v Cambuur | 74% / 14% / 12% | Over 2.5 goals 80% |
