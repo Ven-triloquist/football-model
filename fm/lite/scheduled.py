@@ -23,7 +23,8 @@ from . import data, fdorg, predict, record
 from .version import VERSION
 
 SURINAME = timezone(timedelta(hours=-3))
-# The workflow's cron slots (UTC) in the order LIVE_LOG_RUNS_PER_DAY switches them on (see live-log.yml).
+# The run times (UTC) in the order LIVE_LOG_RUNS_PER_DAY counts them; cron-job.org starts the job at the
+# first five (see live-log.yml).
 SCORE_DAYS = 3   # scores.json covers matches from this many days back
 SLOTS = ["13:37", "17:23", "10:13", "05:41", "21:53", "15:47", "19:29", "01:17"]
 
