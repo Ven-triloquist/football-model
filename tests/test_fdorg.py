@@ -166,3 +166,17 @@ def test_a_match_without_a_half_time_score_shows_its_score_but_is_not_settled():
     m["hthg"] = m["htag"] = None
     assert fdorg.settle(log, date(2026, 12, 13), key="k", fetch=lambda *a: [m]) == {"premier_league": 0}
     assert log["a"]["hit"] is None
+
+
+def test_a_match_not_finished_there_says_its_status():
+    from datetime import datetime, timezone
+    from types import SimpleNamespace
+    from fm.lite import fdorg
+    card = SimpleNamespace(league="bundesliga", date="2026-12-11", time="19:30", home="Hamburg", away="Schalke 04")
+    rows = [{"utc": "2026-12-11T19:30:00Z", "status": "IN_PLAY", "home": ["HSV", "Hamburger SV"],
+             "away": ["Schalke", "FC Schalke 04"], "fthg": 1, "ftag": 0, "hthg": 1, "htag": 0}]
+    stats = {}
+    out = fdorg.scores([card], datetime(2026, 12, 12, 3, 51, tzinfo=timezone.utc), key="k",
+                       fetch=lambda *a: rows, stats=stats)
+    assert out == []   # a score in play is not a final score
+    assert stats == {"bundesliga": "1 kicked off, 0 finished there, 0 paired; Hamburg v Schalke 04: IN_PLAY"}
