@@ -23,28 +23,35 @@ from .version import VERSION
 SURINAME = timezone(timedelta(hours=-3))
 
 
-def run(log_file: Path, summary_file: Path | None, cache: Path, now: datetime | None = None) -> dict:
+def run(log_file: Path, summary_file: Path | None, cache: Path, now: datetime | None = None,
+        scores_file: Path | None = None, fetch=fdorg.finished) -> dict:
     now = now or datetime.now(timezone.utc)
     today = now.date()
     if log_file.exists():
         shutil.copyfile(log_file, cache / "pick_log.json")
     errors = data.prefetch(data.LEAGUES, today, cache=cache, force_current=True)
-    built = {}
+    built, all_cards = {}, []
     for lg in data.LEAGUES:
         try:
             cards, _ = predict.build_cards(lg, today, cache=cache, now=now)
             built[lg] = len(cards)
+            all_cards += cards
         except Exception as e:
             built[lg] = f"error: {errors.get(lg, e)}"
     log = predict.load_log(cache)
-    early = fdorg.settle(log, today)
+    fetch = fdorg.once_per_league(today, fetch)
+    early = fdorg.settle(log, today, fetch=fetch)
+    final = fdorg.scores(all_cards, now, fetch=fetch)
+    if scores_file:
+        scores_file.parent.mkdir(parents=True, exist_ok=True)
+        scores_file.write_text(json.dumps({"updated": now.isoformat(timespec="minutes"), "scores": final}, indent=1))
     (cache / "pick_log.json").write_text(json.dumps(log, indent=1))
     log_file.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(cache / "pick_log.json", log_file)
     if summary_file:
         summary_file.write_text(summary(record.load_live(cache), now))
     return {"cards": built, "football-data.org": early if fdorg.api_key() else "no key",
-            "entries": len(log), "open": sum(e["hit"] is None for e in log.values())}
+            "scores": len(final), "entries": len(log), "open": sum(e["hit"] is None for e in log.values())}
 
 
 def _pct(x) -> str:
@@ -90,9 +97,10 @@ def main() -> None:
     ap = argparse.ArgumentParser(prog="python -m fm.lite.scheduled")
     ap.add_argument("--log", required=True, type=Path)
     ap.add_argument("--summary", type=Path)
+    ap.add_argument("--scores", type=Path, help="final scores of recent matches, for the match cards")
     a = ap.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
-        print(json.dumps(run(a.log, a.summary, Path(tmp)), indent=1))
+        print(json.dumps(run(a.log, a.summary, Path(tmp), scores_file=a.scores), indent=1))
 
 
 if __name__ == "__main__":

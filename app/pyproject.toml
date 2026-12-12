@@ -1,6 +1,6 @@
 [project]
 name = "football-model"
-version = "0.7.0"
+version = "0.8.0"
 description = "Calibrated football match probabilities, computed on the device"
 requires-python = ">=3.10"
 dependencies = [
@@ -13,6 +13,12 @@ dependencies = [
 product = "Football model"
 company = "football-model"
 copyright = "Copyright (C) 2026"
+# Dark "matchday" look: navy behind the transparent icon (assets/icon.png) and on the splash screen.
+icon_background = "#0B1220"
 
 [tool.flet.app]
 path = "src"
+
+[tool.flet.splash]
+color = "#0B1220"
+dark_color = "#0B1220"

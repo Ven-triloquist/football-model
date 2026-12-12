@@ -96,6 +96,7 @@ def test_main_renders_both_screens(monkeypatch, tmp_path):
                         (cards if league == "eredivisie" else [], meta))
     fetched = []
     monkeypatch.setattr(app.record, "fetch_shared_live", lambda *a, **k: fetched.append(1))
+    monkeypatch.setattr(app.record, "fetch_scores", lambda *a, **k: None)
     shared = [{**app.record._row({"league": "eredivisie", "date": "2026-12-13", "home": "Ajax", "away": "PSV",
                                   "pick_key": "O1.5", "p": 0.78, "pH": 0.5, "pD": 0.25, "pA": 0.25,
                                   "fthg": 2, "ftag": 1, "hthg": 1, "htag": 0, "v": "0.6.1"}, "live"),
@@ -107,7 +108,7 @@ def test_main_renders_both_screens(monkeypatch, tmp_path):
     assert logged and not any(logged)            # the app never writes its own log
     assert fetched == [1]                        # it downloads the one shared record instead
     # summary strip, day header, then the day's cards side by side when there is room
-    assert [type(c) for c in body.controls] == [ft.Row, ft.Text, ft.ResponsiveRow]
+    assert [type(c) for c in body.controls] == [ft.Row, ft.Row, ft.ResponsiveRow]
     assert [type(c) for c in body.controls[2].controls] == [ft.Card, ft.Card]
     assert "2 matches" in _texts(body.controls[0])
     assert status.value.startswith("Updated")
@@ -195,3 +196,40 @@ def test_history_raises_when_nothing_downloads(monkeypatch, tmp_path):
     import pytest
     with pytest.raises(OSError):
         data.load_history("eredivisie", date(2026, 12, 11), cache=tmp_path)
+
+
+def test_card_shows_the_final_score_and_the_pick_result():
+    from datetime import timedelta
+    app = _load_app()
+    c = _card()                                                    # pick: Over 1.5 goals
+    k = app.kickoff(c)
+    t = _texts(app.card_view(c, now=k - timedelta(hours=1)))
+    assert "13:30" in t and not any(x.startswith("Pick came") for x in t)
+    assert "Live" in _texts(app.card_view(c, now=k + timedelta(minutes=30)))
+    assert "Result soon" in _texts(app.card_view(c, now=k + timedelta(hours=3)))
+    win = {"fthg": 2, "ftag": 1, "hthg": 1, "htag": 0, "provisional": True}
+    t = _texts(app.card_view(c, now=k + timedelta(hours=3), score=win))
+    assert "Full time" in t and "2" in t and "1" in t
+    assert any(x.startswith("Pick came true") for x in t) and any("football-data.org" in x for x in t)
+    t = _texts(app.card_view(c, now=k + timedelta(hours=3), score={"fthg": 1, "ftag": 0, "hthg": 0, "htag": 0}))
+    assert any(x.startswith("Pick missed") for x in t) and not any("football-data.org" in x for x in t)
+    strip = _texts(app.summary_strip([c], k + timedelta(hours=3), {app.score_key(c): win}))
+    assert "Picks 1/1 came true" in strip
+
+
+def test_scores_merge_the_job_file_and_the_live_log(monkeypatch, tmp_path):
+    import json
+    from fm.lite import record
+    (tmp_path / "scores.json").write_text(json.dumps({"scores": [
+        {"league": "eredivisie", "date": "2026-12-13", "home": "Ajax", "away": "PSV", "fthg": 1, "ftag": 1,
+         "hthg": 0, "htag": 0, "src": "football-data.org"},
+        {"league": "eredivisie", "date": "2026-12-13", "home": "Twente", "away": "AZ", "fthg": 0, "ftag": 2,
+         "hthg": 0, "htag": 1, "src": "football-data.org"}]}))
+    final = record._row({"league": "eredivisie", "date": "2026-12-13", "home": "Ajax", "away": "PSV",
+                         "pick_key": "O1.5", "p": 0.78, "fthg": 2, "ftag": 1, "hthg": 1, "htag": 0}, "live")
+    monkeypatch.setattr(record, "load_shared_live", lambda *a, **k: [final])
+    s = record.load_scores(tmp_path)
+    assert s[("eredivisie", "2026-12-13", "Ajax", "PSV")]["fthg"] == 2          # the live log wins
+    assert s[("eredivisie", "2026-12-13", "Twente", "AZ")]["provisional"] is True
+    monkeypatch.setattr(record, "load_shared_live", lambda *a, **k: [])
+    assert record.load_scores(tmp_path / "nothing") == {}

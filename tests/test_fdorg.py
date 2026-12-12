@@ -85,7 +85,39 @@ def test_scheduled_run_writes_the_log_and_a_summary(monkeypatch, tmp_path):
     cache.mkdir()
     out = scheduled.run(live / "pick_log.json", live / "LIVE.md", cache,
                         now=datetime(2026, 12, 13, 9, 0, tzinfo=timezone.utc))
-    assert out == {"cards": {"eredivisie": 1}, "football-data.org": "no key", "entries": 1, "open": 1}
+    assert out == {"cards": {"eredivisie": 1}, "football-data.org": "no key", "scores": 0, "entries": 1, "open": 1}
     assert len(json.loads((live / "pick_log.json").read_text())) == 1
     page = (live / "LIVE.md").read_text()
     assert "06:00 Suriname" in page and "T0 v T1" in page
+
+
+def test_scores_for_the_cards_with_one_request_per_league(monkeypatch, tmp_path):
+    from tests.test_record import _synthetic_league
+    from fm.lite import data
+    hist, fx = _synthetic_league(date(2026, 12, 12))      # fixture 2026-12-13 15:00 UTC
+    monkeypatch.setattr(data, "prefetch", lambda *a, **k: {})
+    monkeypatch.setattr(data, "LEAGUES", {"eredivisie": ("N1", "Eredivisie")})
+    monkeypatch.setattr(data, "load_history", lambda *a, **k: list(hist))
+    monkeypatch.setattr(data, "load_fixtures", lambda *a, **k: list(fx))
+    cache, live = tmp_path / "cache", tmp_path / "live"
+    cache.mkdir()
+    monkeypatch.delenv("FOOTBALL_DATA_ORG_KEY", raising=False)
+    scheduled.run(live / "pick_log.json", None, cache, now=datetime(2026, 12, 13, 9, 0, tzinfo=timezone.utc))
+    monkeypatch.setenv("FOOTBALL_DATA_ORG_KEY", "k")
+    calls = []
+
+    def fetch(league, since, until, key):
+        calls.append(league)
+        return [_api(["T0"], ["T1"], utc="2026-12-13T15:00:00Z", ft=(3, 1), ht=(2, 0))]
+    out = scheduled.run(live / "pick_log.json", None, cache, now=datetime(2026, 12, 13, 17, 30, tzinfo=timezone.utc),
+                        scores_file=live / "scores.json", fetch=fetch)
+    assert calls == ["eredivisie"]                       # settling and scores share one request
+    assert out["football-data.org"] == {"eredivisie": 1} and out["scores"] == 1
+    sc = json.loads((live / "scores.json").read_text())["scores"]
+    assert sc == [{"league": "eredivisie", "date": "2026-12-13", "home": "T0", "away": "T1", "fthg": 3, "ftag": 1,
+                   "hthg": 2, "htag": 0, "src": "football-data.org"}]
+
+
+def test_no_scores_without_a_key(monkeypatch):
+    monkeypatch.delenv("FOOTBALL_DATA_ORG_KEY", raising=False)
+    assert fdorg.scores([object()], datetime(2026, 12, 13, tzinfo=timezone.utc), fetch=None) == []

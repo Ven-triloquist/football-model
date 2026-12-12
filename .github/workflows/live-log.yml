@@ -66,11 +66,11 @@ jobs:
       - name: Save upcoming matches, settle finished ones
         env:
           FOOTBALL_DATA_ORG_KEY: ${{ secrets.FOOTBALL_DATA_ORG_KEY }}
-        run: python -m fm.lite.scheduled --log live/pick_log.json --summary live/LIVE.md
+        run: python -m fm.lite.scheduled --log live/pick_log.json --summary live/LIVE.md --scores live/scores.json
       - name: Commit
         run: |
           cd live
-          git add pick_log.json LIVE.md
+          git add pick_log.json LIVE.md scores.json
           if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -qm "Live log $(date -u +%Y-%m-%dT%H:%MZ)"
