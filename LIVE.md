@@ -1,6 +1,6 @@
 # Live record
 
-Updated Sat 12 Dec 00:05 UTC (21:05 Suriname) by the scheduled job, app model v0.6.1.
+Updated Sat 12 Dec 02:49 UTC (23:49 Suriname) by the scheduled job, app model v0.8.0.
 Every match is saved before kick-off and never changed after it. Results: football-data.org when available (provisional), football-data.co.uk final.
 
 * Saved: 60 matches, settled: 0
