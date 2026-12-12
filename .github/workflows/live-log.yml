@@ -66,6 +66,7 @@ jobs:
       - name: Save upcoming matches, settle finished ones
         env:
           FOOTBALL_DATA_ORG_KEY: ${{ secrets.FOOTBALL_DATA_ORG_KEY }}
+          LIVE_LOG_RUNS_PER_DAY: ${{ vars.LIVE_LOG_RUNS_PER_DAY || '5' }}   # saved so the app can count down
         run: python -m fm.lite.scheduled --log live/pick_log.json --summary live/LIVE.md --scores live/scores.json
       - name: Commit
         run: |

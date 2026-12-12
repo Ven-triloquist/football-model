@@ -19,12 +19,13 @@ from the scores the scheduled job saves (record.load_scores).
 """
 from __future__ import annotations
 
+import asyncio
 import functools
 import sys
 import threading
 import traceback
 import zlib
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 
 import flet as ft
@@ -63,6 +64,7 @@ PAGE_SIZE = 100
 WIDE = 840                                          # window width (px) from which the side rail is used
 CARD_COL = {"xs": 12, "md": 6, "xl": 4}
 IN_PLAY = timedelta(minutes=125)                    # after kick-off, "live" until this long; then "result soon"
+AUTO_FETCH = timedelta(minutes=12)                  # the open app fetches the job's new data this long after a run
 
 
 def pct(p: float | None, digits: int = 0) -> str:
@@ -129,6 +131,29 @@ def chip(icon, text: str, bg=None, icon_color=None, color=TEXT, gradient=None) -
 
 def tint_chip(icon, text: str, col: str) -> ft.Control:
     return chip(icon, text, ft.Colors.with_opacity(0.16, col), icon_color=col)
+
+
+# ------------------------------------------------------------------------- next data update
+def next_run(schedule: dict | None, now: datetime) -> datetime | None:
+    """The scheduled job's next run (UTC) after `now` (aware), from the times it saved; None if unknown."""
+    times = sorted((schedule or {}).get("slots_utc") or [])
+    for day in (0, 1):
+        for t in times:
+            try:
+                h, m = (int(x) for x in t.split(":"))
+            except ValueError:
+                continue
+            at = datetime.combine(now.date() + timedelta(days=day), time(h, m), tzinfo=timezone.utc)
+            if at > now:
+                return at
+    return None
+
+
+def countdown(nxt: datetime, now: datetime) -> str:
+    mins = max(1, -int(-(nxt - now).total_seconds() // 60))   # whole minutes, rounded up
+    h, m = divmod(mins, 60)
+    left = f"{h}h {m:02d}m" if h else f"{m} min"
+    return f"Next update ~{nxt.astimezone().strftime('%H:%M')} · in {left}"
 
 
 # ------------------------------------------------------------------------------- bookmaker
@@ -631,9 +656,17 @@ def main(page: ft.Page) -> None:
     cards_by_league: dict = {}
     rec_cache: dict = {}
     scores: dict = {}
+    st["schedule"], st["auto_at"] = None, None
     lock = threading.Lock()
 
     status = small("")
+    upd_text = ft.Text("", size=12, color=CYAN, font_family="Barlow SemiBold")
+    upd_chip = ft.Container(
+        ft.Row([ft.Icon(ft.Icons.UPDATE, size=15, color=CYAN), upd_text], spacing=6, tight=True),
+        bgcolor=ft.Colors.with_opacity(0.14, CYAN), border_radius=20, visible=False,
+        padding=ft.Padding.symmetric(horizontal=10, vertical=5),
+        tooltip="When the job on GitHub next saves new matches and scores. GitHub sometimes starts it a few "
+                "minutes late; while the app is open it fetches the new data by itself shortly after.")
     busy = ft.ProgressRing(width=16, height=16, visible=False)
     body = ft.ListView(expand=True, spacing=10, padding=ft.Padding.only(bottom=16))
 
@@ -798,7 +831,9 @@ def main(page: ft.Page) -> None:
                  spacing=10, vertical_alignment=ft.CrossAxisAlignment.CENTER)
     bar = ft.Column([matches_bar], spacing=0)
     content = ft.Container(expand=True, padding=ft.Padding.only(left=16, right=16, top=12),
-                           content=ft.Column([top, bar, status, body], spacing=10, expand=True))
+                           content=ft.Column([top, bar, ft.Row([ft.Container(status, expand=True), upd_chip],
+                                                               vertical_alignment=ft.CrossAxisAlignment.CENTER),
+                                              body], spacing=10, expand=True))
     rail = ft.NavigationRail(
         selected_index=0, label_type=ft.NavigationRailLabelType.ALL, on_change=on_tab, visible=False,
         bgcolor=SURF, indicator_color=ft.Colors.with_opacity(0.22, ACCENT),
@@ -828,6 +863,7 @@ def main(page: ft.Page) -> None:
         """Redraw the current screen; top=True after a view or filter change, so it starts at the top."""
         try:
             layout()
+            tick()
             if st["tab"] == 0:
                 title.value, bar.controls = "Matches", [matches_bar]
                 render_matches()
@@ -884,7 +920,7 @@ def main(page: ft.Page) -> None:
             render()
 
     page.on_resize = lambda e: render() if ((getattr(page, "width", None) or 0) >= WIDE) != st["wide"] else None
-    page.data = {"body": body, "status": status, "navbar": navbar, "rail": rail, "src": src_seg}
+    page.data = {"body": body, "status": status, "navbar": navbar, "rail": rail, "src": src_seg, "next": upd_text}
     # SafeArea keeps the title clear of the phone's status bar
     page.add(ft.SafeArea(content=ft.Row([rail, divider, content], expand=True, spacing=0), expand=True))
 
@@ -895,6 +931,34 @@ def main(page: ft.Page) -> None:
             return
         scores.clear()
         scores.update(new)
+        st["schedule"] = record.load_schedule()
+
+    def tick(auto: bool = False) -> None:
+        """Update the countdown; with auto=True also fetch the job's data once its run should be done."""
+        now = datetime.now(timezone.utc)
+        sch = st["schedule"]
+        if sch is not None and not sch.get("runs_per_day"):
+            upd_text.value, upd_chip.visible = "GitHub updates paused", True
+            return
+        nxt = next_run(sch, now)
+        upd_chip.visible = nxt is not None
+        if nxt is None:
+            return
+        upd_text.value = countdown(nxt, now)
+        if auto and st["auto_at"] is not None and now >= st["auto_at"] and not lock.locked():
+            st["auto_at"] = None
+            page.run_thread(refresh)
+        if st["auto_at"] is None:   # also covers a run that has just happened: its data may not be here yet
+            st["auto_at"] = next_run(sch, now - AUTO_FETCH) + AUTO_FETCH
+
+    async def ticker() -> None:
+        while True:
+            await asyncio.sleep(30)
+            try:
+                tick(auto=True)
+                upd_chip.update()
+            except Exception:
+                pass
 
     # instant start: the last saved cards and scores, then update in the background
     load_scores()
@@ -906,6 +970,8 @@ def main(page: ft.Page) -> None:
         status.value = "Showing saved predictions while updating…"
     render()
     page.run_thread(refresh)
+    if hasattr(page, "run_task"):
+        page.run_task(ticker)
 
 
 if __name__ == "__main__":

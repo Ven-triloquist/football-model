@@ -48,7 +48,11 @@ Look (0.8.0): a dark "matchday" theme, one colour per league and per team, the B
   Bet365's thinner bar under it, the pick and any notes (check team news, promoted team). Once a match has kicked off the card says *Live*,
   then *Result soon*; with the final score it shows *Full time*, the score and whether the pick came true. Scores
   come from `scores.json`, which the scheduled job writes next to the live log (football-data.org, minutes after
-  the match, for every recent match whether saved or not), and from the settled live log. Tap a card for the
+  the match, for every recent match whether saved or not), and from the settled live log. Next to the status line a
+  chip counts down to the job's next run (*Next update ~14:23 · in 1h 52m*); the job saves its run times in
+  `scores.json`, so the app follows `LIVE_LOG_RUNS_PER_DAY` once the job has run with a new value. While the
+  app is open it fetches the new data by itself about 12 minutes after each run (GitHub often starts
+  scheduled runs a few minutes late). Tap a card for the
   full match: model vs Bet365 per outcome with the gap, the 80% band, over/under goal lines, team-to-score and
   half markets, and a correct-score heatmap (0–5 goals each). Kick-off times are converted from UK time to the device's own time zone. The last
   cards show instantly at start; downloads (in parallel) and refits run in the background, and a league is

@@ -121,3 +121,17 @@ def test_scores_for_the_cards_with_one_request_per_league(monkeypatch, tmp_path)
 def test_no_scores_without_a_key(monkeypatch):
     monkeypatch.delenv("FOOTBALL_DATA_ORG_KEY", raising=False)
     assert fdorg.scores([object()], datetime(2026, 12, 13, tzinfo=timezone.utc), fetch=None) == []
+
+
+def test_the_saved_schedule_matches_the_workflow(monkeypatch):
+    import re
+    from pathlib import Path
+    wf = (Path(__file__).resolve().parents[1] / ".github/workflows/live-log.yml").read_text()
+    crons = re.findall(r'cron: "(\d+) (\d+) \* \* \*"', wf)
+    assert [f"{int(h):02d}:{int(m):02d}" for m, h in crons] == scheduled.SLOTS
+    gates = re.findall(r"github.event.schedule == '(\d+) (\d+) \* \* \*' && .*?>= (\d)", wf)
+    assert [(f"{int(h):02d}:{int(m):02d}", int(n)) for m, h, n in gates] == [(s, i + 1) for i, s in enumerate(scheduled.SLOTS)]
+    monkeypatch.setenv("LIVE_LOG_RUNS_PER_DAY", "3")
+    assert scheduled.schedule(scheduled.runs_per_day()) == {"runs_per_day": 3, "slots_utc": ["10:13", "13:37", "17:23"]}
+    monkeypatch.setenv("LIVE_LOG_RUNS_PER_DAY", "nonsense")
+    assert scheduled.runs_per_day() == 5

@@ -135,6 +135,16 @@ def load_scores(cache: Path | None = None) -> dict:
     return out
 
 
+def load_schedule(cache: Path | None = None) -> dict | None:
+    """When the scheduled job runs ({"runs_per_day": n, "slots_utc": ["HH:MM", ...]}), as it last said."""
+    import json
+    try:
+        sch = json.loads(scores_path(cache).read_text()).get("schedule")
+        return sch if isinstance(sch, dict) and isinstance(sch.get("slots_utc"), list) else None
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
 def write_backtest(rows: list[dict], path: Path = BACKTEST_FILE) -> None:
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=FIELDS, extrasaction="ignore", lineterminator="\n")

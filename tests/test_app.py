@@ -233,3 +233,17 @@ def test_scores_merge_the_job_file_and_the_live_log(monkeypatch, tmp_path):
     assert s[("eredivisie", "2026-12-13", "Twente", "AZ")]["provisional"] is True
     monkeypatch.setattr(record, "load_shared_live", lambda *a, **k: [])
     assert record.load_scores(tmp_path / "nothing") == {}
+
+
+def test_countdown_to_the_next_github_run():
+    from datetime import datetime, timezone
+    app = _load_app()
+    sch = {"runs_per_day": 4, "slots_utc": ["05:41", "10:13", "13:37", "17:23"]}
+    now = datetime(2026, 12, 12, 11, 0, tzinfo=timezone.utc)
+    assert app.next_run(sch, now) == datetime(2026, 12, 12, 13, 37, tzinfo=timezone.utc)
+    late = datetime(2026, 12, 12, 20, 0, tzinfo=timezone.utc)                  # after the last run: tomorrow's first
+    assert app.next_run(sch, late) == datetime(2026, 12, 13, 5, 41, tzinfo=timezone.utc)
+    assert app.next_run(None, now) is None and app.next_run({"slots_utc": []}, now) is None
+    t = app.countdown(app.next_run(sch, now), now)
+    assert t.startswith("Next update ~") and t.endswith("in 2h 37m")
+    assert app.countdown(datetime(2026, 12, 12, 11, 9, tzinfo=timezone.utc), now).endswith("in 9 min")

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import tempfile
 from datetime import date, datetime, timedelta, timezone
@@ -21,6 +22,21 @@ from . import data, fdorg, predict, record
 from .version import VERSION
 
 SURINAME = timezone(timedelta(hours=-3))
+# The workflow's cron slots (UTC) in the order LIVE_LOG_RUNS_PER_DAY switches them on (see live-log.yml).
+SLOTS = ["13:37", "17:23", "10:13", "05:41", "21:53", "15:47", "19:29", "01:17"]
+
+
+def runs_per_day() -> int:
+    """LIVE_LOG_RUNS_PER_DAY as the workflow passes it in: 0-8, default 5."""
+    try:
+        return max(0, min(len(SLOTS), int(os.environ.get("LIVE_LOG_RUNS_PER_DAY") or 5)))
+    except ValueError:
+        return 5
+
+
+def schedule(n: int) -> dict:
+    """The run times the app counts down to."""
+    return {"runs_per_day": n, "slots_utc": sorted(SLOTS[:n])}
 
 
 def run(log_file: Path, summary_file: Path | None, cache: Path, now: datetime | None = None,
@@ -44,7 +60,8 @@ def run(log_file: Path, summary_file: Path | None, cache: Path, now: datetime | 
     final = fdorg.scores(all_cards, now, fetch=fetch)
     if scores_file:
         scores_file.parent.mkdir(parents=True, exist_ok=True)
-        scores_file.write_text(json.dumps({"updated": now.isoformat(timespec="minutes"), "scores": final}, indent=1))
+        scores_file.write_text(json.dumps({"updated": now.isoformat(timespec="minutes"),
+                                           "schedule": schedule(runs_per_day()), "scores": final}, indent=1))
     (cache / "pick_log.json").write_text(json.dumps(log, indent=1))
     log_file.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(cache / "pick_log.json", log_file)
