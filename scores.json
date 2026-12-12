@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T03:51+00:00",
+ "updated": "2026-12-12T09:02+00:00",
  "schedule": {
   "runs_per_day": 5,
   "slots_utc": [
@@ -10,17 +10,5 @@
    "21:53"
   ]
  },
- "scores": [
-  {
-   "league": "serie_a",
-   "date": "2026-12-11",
-   "home": "Udinese",
-   "away": "Frosinone",
-   "fthg": 2,
-   "ftag": 3,
-   "hthg": 1,
-   "htag": 2,
-   "src": "football-data.org"
-  }
- ]
+ "scores": []
 }
