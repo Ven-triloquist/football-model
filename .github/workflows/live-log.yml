@@ -15,6 +15,8 @@ name: Live log
 #   4. 05:41  overnight results                 5. 21:53  the evening's results
 #   6. 15:47  before the late-afternoon games   7. 19:29  between the evening games
 #   8. 01:17  late results
+# GitHub may start a scheduled run late or skip one when it is busy; a run by hand (Actions ->
+# Live log -> Run workflow) always goes.
 on:
   schedule:
     - cron: "37 13 * * *"
