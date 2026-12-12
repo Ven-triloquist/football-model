@@ -136,7 +136,7 @@ def test_the_saved_schedule_matches_the_workflow(monkeypatch):
         h, m = map(int, utc.split(":"))
         assert sr == f"{(h - 3) % 24:02d}:{m:02d}"
     monkeypatch.setenv("LIVE_LOG_RUNS_PER_DAY", "3")
-    assert scheduled.schedule(scheduled.runs_per_day()) == {"runs_per_day": 3, "slots_utc": ["10:13", "13:37", "17:23"]}
+    assert scheduled.schedule(scheduled.runs_per_day()) == {"runs_per_day": 3, "slots_utc": ["10:37", "13:37", "17:37"]}
     monkeypatch.setenv("LIVE_LOG_RUNS_PER_DAY", "nonsense")
     assert scheduled.runs_per_day() == 5
 

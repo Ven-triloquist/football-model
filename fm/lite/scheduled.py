@@ -26,7 +26,7 @@ SURINAME = timezone(timedelta(hours=-3))
 # The run times (UTC) in the order LIVE_LOG_RUNS_PER_DAY counts them; cron-job.org starts the job at the
 # first five (see live-log.yml).
 SCORE_DAYS = 3   # scores.json covers matches from this many days back
-SLOTS = ["13:37", "17:23", "10:13", "05:41", "21:53", "15:47", "19:29", "01:17"]
+SLOTS = ["13:37", "17:37", "10:37", "05:37", "21:37", "15:37", "19:37", "01:37"]   # one minute: one cron-job.org job
 
 
 def runs_per_day() -> int:
