@@ -349,7 +349,7 @@ def stat_tiles(s: dict, source: str) -> ft.Control | None:
     if not s["settled"]:
         return None
     tiles = [stat_tile("Matches", f"{s['settled']:,}",
-                       "test seasons 2020/21 on" if source == "backtest" else "settled on this device",
+                       "test seasons 2020/21 on" if source == "backtest" else "settled so far",
                        ft.Icons.SPORTS_SOCCER)]
     if picks["n"]:
         tiles.append(stat_tile("Picks that came true", pct(picks["hit_rate"], 1),
@@ -454,6 +454,7 @@ def record_row(r: dict) -> ft.Control:
     score = f"{int(r['fthg'])}–{int(r['ftag'])}" if r["fthg"] is not None else "–"
     probs = (f"H/D/A {pct(r['pH'])}/{pct(r['pD'])}/{pct(r['pA'])}" if r["pH"] is not None else "")
     ver = (f" · saved by v{r['v']}" if r.get("v") else " · saved by an older version" if r.get("source") == "live" else "")
+    ver += " · early result" if r.get("provisional") else ""
     return ft.Container(padding=ft.Padding.symmetric(horizontal=4, vertical=6), content=ft.Row([
         ft.Icon(icon, color=col, size=20, tooltip="came true" if r["hit"] else "did not" if r["hit"] is False
                 else "not played yet"),
@@ -538,7 +539,7 @@ def main(page: ft.Page) -> None:
     # ----------------------------------------------------------- track record screen
     def rec_rows() -> list[dict]:
         if st["src"] not in rec_cache or st["src"] == "live":
-            rec_cache[st["src"]] = record.load_backtest() if st["src"] == "backtest" else record.load_live()
+            rec_cache[st["src"]] = record.load_backtest() if st["src"] == "backtest" else record.load_shared_live()
         return rec_cache[st["src"]]
 
     def period_options() -> list:
@@ -584,7 +585,7 @@ def main(page: ft.Page) -> None:
     src_seg = ft.SegmentedButton(
         selected=["backtest"], show_selected_icon=False, on_change=on_src,
         segments=[ft.Segment(value="backtest", label="Backtest"),
-                  ft.Segment(value="live", label="Live (this device)")])
+                  ft.Segment(value="live", label="Live")])
     rleague_dd = ft.Dropdown(value="all", dense=True, width=170, on_select=on_rleague,
                              options=league_options("All leagues"))
     period_dd = ft.Dropdown(value="all", dense=True, width=170, on_select=on_period, options=[])
@@ -604,10 +605,10 @@ def main(page: ft.Page) -> None:
                      "match, with the same settings and pick rule as this app. Seasons 2020/21 onward, "
                      "never used for tuning.")
         else:
-            intro = ("Live: predictions this device saved before kick-off, checked against the results. "
-                     "The app saves every upcoming match each time it updates, so open it at least once "
-                     "between the fixtures appearing (for weekend matches, Friday around midday UK time) "
-                     "and kick-off. Results arrive a day or two after the matches.")
+            intro = ("Live: every match saved before kick-off by the scheduled job on GitHub, a few times a "
+                     "day, whether or not the app is open, then checked against the results. The same "
+                     "record on every device. Results marked 'early' come from football-data.org minutes "
+                     "after the match and are confirmed by football-data.co.uk a few days later.")
         listed = sorted((r for r in rows if st["show"] == "all" or
                          (r["hit"] is not None and r["hit"] == (st["show"] == "hit"))),
                         key=lambda r: (r["date"], r["home"]), reverse=True)
@@ -693,16 +694,20 @@ def main(page: ft.Page) -> None:
                 status.value = f"Updating predictions {i}/{len(data.LEAGUES)}: {LEAGUE_NAMES[lg]}…"
                 page.update()
                 try:
-                    cards_by_league[lg] = predict.build_cards(lg, today)
+                    cards_by_league[lg] = predict.build_cards(lg, today, log=False)
                 except Exception as e:
                     failed[lg] = errors.get(lg, e)
                 if st["tab"] == 0:
                     render()
+            try:   # the one live record, kept on GitHub by the scheduled job
+                record.fetch_shared_live()
+            except Exception as e:
+                failed["live"] = e
             rec_cache.pop("live", None)
             msg = f"Updated {datetime.now().strftime('%H:%M')} · v{VERSION}"
             if failed:
                 first = next(iter(failed.values()))
-                msg += (f" · could not update {', '.join(LEAGUE_NAMES[k] for k in failed)}"
+                msg += (f" · could not update {', '.join(LEAGUE_NAMES.get(k, 'the live record') for k in failed)}"
                         f"{' (showing saved data)' if any(k in cards_by_league for k in failed) else ''}: "
                         f"{str(first)[:160]}")
             status.value = msg
@@ -714,7 +719,7 @@ def main(page: ft.Page) -> None:
             render()
 
     page.on_resize = lambda e: render() if ((getattr(page, "width", None) or 0) >= WIDE) != st["wide"] else None
-    page.data = {"body": body, "status": status, "navbar": navbar, "rail": rail}
+    page.data = {"body": body, "status": status, "navbar": navbar, "rail": rail, "src": src_seg}
     page.add(ft.Row([rail, divider, content], expand=True, spacing=0))
 
     # instant start: the last saved cards, then update in the background

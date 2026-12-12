@@ -123,7 +123,7 @@ def cached_cards(league: str, cache: Path | None = None) -> tuple[list[Card], di
 
 
 def build_cards(league: str, today: date | None = None, cache: Path | None = None,
-                days_ahead: int = 7, now: datetime | None = None) -> tuple[list[Card], dict]:
+                days_ahead: int = 7, now: datetime | None = None, log: bool = True) -> tuple[list[Card], dict]:
     """`now` (UTC) decides which matches have kicked off: the real time unless a caller (a test) sets it.
     It must not follow `today`: the app passes today's date, and midnight would let it save matches that
     already kicked off."""
@@ -144,7 +144,8 @@ def build_cards(league: str, today: date | None = None, cache: Path | None = Non
         cards, meta = _fit_cards(league, hist, fixtures, today)
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps({"key": key, "meta": meta, "cards": [asdict(c) for c in cards]}))
-    log_and_settle(cards, hist, cache, today, now)
+    if log:   # the scheduled job keeps the record; the app passes log=False and shows that record
+        log_and_settle(cards, hist, cache, today, now)
     return cards, meta
 
 

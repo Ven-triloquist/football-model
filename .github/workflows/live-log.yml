@@ -7,7 +7,7 @@ name: Live log
 # How many runs a day: set the repository variable LIVE_LOG_RUNS_PER_DAY (GitHub: Settings ->
 # Secrets and variables -> Actions -> Variables) to a whole number 0-8. Default 5; 0 pauses it.
 # The slots below are used in this order, so a smaller number keeps the most useful ones.
-# Each run takes about 5 seconds and bills 1 minute; a slot that is switched off is skipped before
+# Each run takes about 5 seconds (free on a public repo; a private one bills 1 minute); a slot that is switched off is skipped before
 # a runner starts and bills nothing. Times UTC (Suriname = UTC-3):
 #   1. 13:37  after football-data.co.uk publishes the weekend's fixtures (Friday around 13:07 UK);
 #             with only this one, everything is still saved about a day before kick-off

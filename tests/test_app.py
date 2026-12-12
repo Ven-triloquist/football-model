@@ -90,11 +90,22 @@ def test_main_renders_both_screens(monkeypatch, tmp_path):
     for c in cards:
         c.date, c.time = today, ""     # no kick-off time: counts as today in any time zone
     monkeypatch.setattr(app.data, "prefetch", lambda *a, **k: {})
+    logged = []
     monkeypatch.setattr(app.predict, "build_cards",
-                        lambda league, *a, **k: (cards if league == "eredivisie" else [], meta))
+                        lambda league, *a, **k: logged.append(k.get("log", True)) or
+                        (cards if league == "eredivisie" else [], meta))
+    fetched = []
+    monkeypatch.setattr(app.record, "fetch_shared_live", lambda *a, **k: fetched.append(1))
+    shared = [{**app.record._row({"league": "eredivisie", "date": "2026-12-13", "home": "Ajax", "away": "PSV",
+                                  "pick_key": "O1.5", "p": 0.78, "pH": 0.5, "pD": 0.25, "pA": 0.25,
+                                  "fthg": 2, "ftag": 1, "hthg": 1, "htag": 0, "v": "0.6.1"}, "live"),
+               "provisional": True}]
+    monkeypatch.setattr(app.record, "load_shared_live", lambda *a, **k: shared)
     page = FakePage()
     app.main(page)
     body, status = page.data["body"], page.data["status"]
+    assert logged and not any(logged)            # the app never writes its own log
+    assert fetched == [1]                        # it downloads the one shared record instead
     # summary strip, day header, then the day's cards side by side when there is room
     assert [type(c) for c in body.controls] == [ft.Row, ft.Text, ft.ResponsiveRow]
     assert [type(c) for c in body.controls[2].controls] == [ft.Card, ft.Card]
@@ -105,6 +116,9 @@ def test_main_renders_both_screens(monkeypatch, tmp_path):
     assert isinstance(body.controls[1], ft.ResponsiveRow)                 # headline tiles
     texts = [c.content.content.controls[0].value for c in body.controls if isinstance(c, ft.Card)]
     assert texts[:4] == ["Model vs bookmaker", "When they disagree", "Picks", "Do the percentages come true?"]
+    page.data["src"].on_change(SimpleNamespace(control=SimpleNamespace(selected=["live"])))
+    page_text = " ".join(t for c in body.controls for t in _texts(c))
+    assert "Ajax v PSV" in page_text and "saved by v0.6.1" in page_text and "early result" in page_text
 
 
 def test_wide_window_uses_the_side_rail(monkeypatch, tmp_path):
