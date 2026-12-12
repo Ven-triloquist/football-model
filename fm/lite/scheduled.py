@@ -17,12 +17,14 @@ import shutil
 import tempfile
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
 from . import data, fdorg, predict, record
 from .version import VERSION
 
 SURINAME = timezone(timedelta(hours=-3))
 # The workflow's cron slots (UTC) in the order LIVE_LOG_RUNS_PER_DAY switches them on (see live-log.yml).
+SCORE_DAYS = 3   # scores.json covers matches from this many days back
 SLOTS = ["13:37", "17:23", "10:13", "05:41", "21:53", "15:47", "19:29", "01:17"]
 
 
@@ -46,18 +48,24 @@ def run(log_file: Path, summary_file: Path | None, cache: Path, now: datetime | 
     if log_file.exists():
         shutil.copyfile(log_file, cache / "pick_log.json")
     errors = data.prefetch(data.LEAGUES, today, cache=cache, force_current=True)
-    built, all_cards = {}, []
+    built, played = {}, []
     for lg in data.LEAGUES:
         try:
             cards, _ = predict.build_cards(lg, today, cache=cache, now=now)
             built[lg] = len(cards)
-            all_cards += cards
         except Exception as e:
             built[lg] = f"error: {errors.get(lg, e)}"
+            continue
+        try:   # scores: the last few days' fixtures too, so a late match is not lost when the UTC date turns
+            played += [SimpleNamespace(league=lg, date=f.date.isoformat(), time=f.odds.get("time", ""),
+                                       home=f.home, away=f.away)
+                       for f in data.load_fixtures(lg, today - timedelta(days=SCORE_DAYS), cache=cache)]
+        except Exception:
+            pass   # only fewer scores on the cards
     log = predict.load_log(cache)
     fetch = fdorg.once_per_league(today, fetch)
     early = fdorg.settle(log, today, fetch=fetch)
-    final = fdorg.scores(all_cards, now, fetch=fetch)
+    final = fdorg.scores(played, now, fetch=fetch, days=SCORE_DAYS)
     if scores_file:
         scores_file.parent.mkdir(parents=True, exist_ok=True)
         scores_file.write_text(json.dumps({"updated": now.isoformat(timespec="minutes"),

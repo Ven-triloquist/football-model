@@ -135,3 +135,24 @@ def test_the_saved_schedule_matches_the_workflow(monkeypatch):
     assert scheduled.schedule(scheduled.runs_per_day()) == {"runs_per_day": 3, "slots_utc": ["10:13", "13:37", "17:23"]}
     monkeypatch.setenv("LIVE_LOG_RUNS_PER_DAY", "nonsense")
     assert scheduled.runs_per_day() == 5
+
+
+def test_a_late_match_gets_its_score_after_the_utc_date_turns(monkeypatch, tmp_path):
+    """Friday 19:30 UK ends after the UTC date has turned on the next run; its score must still be saved."""
+    from tests.test_record import _synthetic_league
+    from fm.lite import data
+    hist, fx = _synthetic_league(date(2026, 12, 12))      # fixture 2026-12-13 15:00 UTC
+    monkeypatch.setattr(data, "prefetch", lambda *a, **k: {})
+    monkeypatch.setattr(data, "LEAGUES", {"eredivisie": ("N1", "Eredivisie")})
+    monkeypatch.setattr(data, "load_history", lambda *a, **k: list(hist))
+    monkeypatch.setattr(data, "load_fixtures", lambda league, today, **k: [f for f in fx if f.date >= today])
+    monkeypatch.setenv("FOOTBALL_DATA_ORG_KEY", "k")
+    cache, live = tmp_path / "cache", tmp_path / "live"
+    cache.mkdir()
+
+    def fetch(league, since, until, key):
+        return [_api(["T0"], ["T1"], utc="2026-12-13T15:00:00Z", ft=(1, 2), ht=(0, 1))]
+    out = scheduled.run(live / "pick_log.json", None, cache, now=datetime(2026, 12, 14, 2, 41, tzinfo=timezone.utc),
+                        scores_file=live / "scores.json", fetch=fetch)
+    assert out["scores"] == 1
+    assert json.loads((live / "scores.json").read_text())["scores"][0]["date"] == "2026-12-13"
