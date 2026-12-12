@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T15:27+00:00",
+ "updated": "2026-12-12T16:37+00:00",
  "schedule": {
   "runs_per_day": 5,
   "slots_utc": [
@@ -23,12 +23,56 @@
    "src": "football-data.org"
   },
   {
-   "league": "ligue_1",
-   "date": "2026-12-11",
-   "home": "Auxerre",
-   "away": "Toulouse",
-   "fthg": 1,
+   "league": "bundesliga",
+   "date": "2026-12-12",
+   "home": "Dortmund",
+   "away": "Augsburg",
+   "fthg": 5,
+   "ftag": 2,
+   "hthg": 4,
+   "htag": 0,
+   "src": "football-data.org"
+  },
+  {
+   "league": "bundesliga",
+   "date": "2026-12-12",
+   "home": "FC Koln",
+   "away": "RB Leipzig",
+   "fthg": 4,
    "ftag": 1,
+   "hthg": 3,
+   "htag": 1,
+   "src": "football-data.org"
+  },
+  {
+   "league": "bundesliga",
+   "date": "2026-12-12",
+   "home": "Paderborn",
+   "away": "Elversberg",
+   "fthg": 1,
+   "ftag": 4,
+   "hthg": 0,
+   "htag": 2,
+   "src": "football-data.org"
+  },
+  {
+   "league": "bundesliga",
+   "date": "2026-12-12",
+   "home": "Stuttgart",
+   "away": "Union Berlin",
+   "fthg": 2,
+   "ftag": 1,
+   "hthg": 1,
+   "htag": 0,
+   "src": "football-data.org"
+  },
+  {
+   "league": "serie_a",
+   "date": "2026-12-12",
+   "home": "Cagliari",
+   "away": "Venezia",
+   "fthg": 0,
+   "ftag": 0,
    "hthg": 0,
    "htag": 0,
    "src": "football-data.org"
