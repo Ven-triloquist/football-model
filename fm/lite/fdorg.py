@@ -41,18 +41,30 @@ def _get(path: str, key: str) -> dict:
         return json.loads(r.read().decode("utf-8"))
 
 
-def finished(league: str, since: date, until: date, key: str) -> list[dict]:
-    """Finished matches of one league between two dates, flattened to what settling needs."""
-    d = _get(f"/competitions/{COMPETITIONS[league]}/matches?status=FINISHED"
-             f"&dateFrom={since.isoformat()}&dateTo={until.isoformat()}", key)
+def matches(league: str, since: date, until: date, key: str) -> list[dict]:
+    """Every match of one league between two dates, whatever its status, flattened.
+
+    One request gives both the scores and, for a match that has none yet, why: its status there
+    (TIMED, IN_PLAY, PAUSED, POSTPONED ...)."""
+    d = _get(f"/competitions/{COMPETITIONS[league]}/matches"
+             f"?dateFrom={since.isoformat()}&dateTo={until.isoformat()}", key)
     out = []
     for m in d.get("matches", []):
         ft, ht = (m.get("score") or {}).get("fullTime") or {}, (m.get("score") or {}).get("halfTime") or {}
-        if None in (ft.get("home"), ft.get("away")):
-            continue   # no half-time score is kept: the card can still show the final score
-        out.append({"utc": m.get("utcDate", ""), "home": _names(m.get("homeTeam")), "away": _names(m.get("awayTeam")),
-                    "fthg": ft["home"], "ftag": ft["away"], "hthg": ht.get("home"), "htag": ht.get("away")})
+        out.append({"utc": m.get("utcDate", ""), "status": m.get("status", ""),
+                    "home": _names(m.get("homeTeam")), "away": _names(m.get("awayTeam")),
+                    "fthg": ft.get("home"), "ftag": ft.get("away"), "hthg": ht.get("home"), "htag": ht.get("away")})
     return out
+
+
+def done(m: dict) -> bool:
+    """Finished with a final score (a match without a half-time score still counts)."""
+    return m.get("status", "FINISHED") == "FINISHED" and None not in (m.get("fthg"), m.get("ftag"))
+
+
+def finished(league: str, since: date, until: date, key: str) -> list[dict]:
+    """Finished matches of one league between two dates."""
+    return [m for m in matches(league, since, until, key) if done(m)]
 
 
 def _names(team: dict | None) -> list[str]:
@@ -102,7 +114,7 @@ def pair(entry: dict, candidates: list[dict]) -> dict | None:
     return scored[0][1]
 
 
-def once_per_league(today: date, fetch=finished, days: int = 14):
+def once_per_league(today: date, fetch=matches, days: int = 14):
     """One request per league and run (the free plan allows 10 a minute): the last `days` days, filtered."""
     got: dict[str, list[dict]] = {}
 
@@ -113,7 +125,7 @@ def once_per_league(today: date, fetch=finished, days: int = 14):
     return cached
 
 
-def scores(cards: list, now: datetime, key: str | None = None, fetch=finished, days: int = 3,
+def scores(cards: list, now: datetime, key: str | None = None, fetch=matches, days: int = 3,
            stats: dict | None = None) -> list[dict]:
     """Final scores for matches that kicked off in the last few days, saved in the log or not.
 
@@ -135,20 +147,25 @@ def scores(cards: list, now: datetime, key: str | None = None, fetch=finished, d
             if stats is not None:
                 stats[league] = f"error: {ex}"
             continue
-        n0 = len(out)
+        n0, notes = len(out), []
+        over = [m for m in matches if done(m)]
         for c in cs:
-            m = pair({"date": c.date, "time": c.time, "home": c.home, "away": c.away},
-                     [m for m in matches if m["utc"][:10] == c.date])
+            e = {"date": c.date, "time": c.time, "home": c.home, "away": c.away}
+            m = pair(e, [m for m in over if m["utc"][:10] == c.date])
             if m:
                 out.append({"league": league, "date": c.date, "home": c.home, "away": c.away,
                             "fthg": m["fthg"], "ftag": m["ftag"], "hthg": m["hthg"], "htag": m["htag"],
                             "src": "football-data.org"})
+                continue
+            any_status = pair(e, [m for m in matches if m["utc"][:10] == c.date])
+            notes.append(f"{c.home} v {c.away}: " + ((any_status.get("status") or "?") if any_status else "not found there"))
         if stats is not None:
-            stats[league] = f"{len(cs)} kicked off, {len(matches)} finished there, {len(out) - n0} paired"
+            stats[league] = (f"{len(cs)} kicked off, {len(over)} finished there, {len(out) - n0} paired"
+                             + "".join(f"; {n}" for n in notes))
     return out
 
 
-def settle(log: dict, today: date, key: str | None = None, fetch=finished) -> dict:
+def settle(log: dict, today: date, key: str | None = None, fetch=matches) -> dict:
     """Settle open log entries from football-data.org. Returns counts per league; skips without a key."""
     key = key or api_key()
     if not key:
@@ -169,7 +186,7 @@ def settle(log: dict, today: date, key: str | None = None, fetch=finished) -> di
             continue
         n = 0
         for e in entries:
-            same_day = [m for m in matches if m["utc"][:10] == e["date"]]
+            same_day = [m for m in matches if m["utc"][:10] == e["date"] and done(m)]
             m = pair(e, same_day)
             if m and None not in (m["hthg"], m["htag"]):   # settling needs the half-time score too
                 settle_entry(e, m["fthg"], m["ftag"], m["hthg"], m["htag"], src="football-data.org")

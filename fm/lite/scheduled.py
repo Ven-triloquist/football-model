@@ -42,7 +42,7 @@ def schedule(n: int) -> dict:
 
 
 def run(log_file: Path, summary_file: Path | None, cache: Path, now: datetime | None = None,
-        scores_file: Path | None = None, fetch=fdorg.finished) -> dict:
+        scores_file: Path | None = None, fetch=fdorg.matches) -> dict:
     now = now or datetime.now(timezone.utc)
     today = now.date()
     if log_file.exists():
