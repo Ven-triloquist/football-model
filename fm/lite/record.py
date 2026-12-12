@@ -23,6 +23,7 @@ from . import data
 from .predict import PICK_MARKETS, VALUE_EDGE, load_log
 
 LIVE_URL = "https://raw.githubusercontent.com/Ven-triloquist/football-model/live-log/pick_log.json"
+SCORES_URL = "https://raw.githubusercontent.com/Ven-triloquist/football-model/live-log/scores.json"
 
 BACKTEST_FILE = Path(__file__).with_name("backtest_record.csv.gz")
 GAP_FLAG = 0.10   # model and bookmaker differ by this much on home, draw or away: "check team news"
@@ -95,6 +96,53 @@ def load_shared_live(cache: Path | None = None) -> list[dict]:
         return _live_rows(json.loads(p.read_text()))
     except (OSError, ValueError):
         return []
+
+
+def scores_path(cache: Path | None = None) -> Path:
+    return (cache or data.default_cache_dir()) / "scores.json"
+
+
+def fetch_scores(cache: Path | None = None) -> None:
+    """Download the recent final scores the scheduled job writes; keeps the last copy on failure."""
+    import json
+    p = scores_path(cache)
+    try:
+        body = data._download(SCORES_URL)
+        json.loads(body)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(body)
+    except Exception:
+        if not p.exists():
+            raise
+
+
+def load_scores(cache: Path | None = None) -> dict:
+    """(league, date, home, away) -> final score, from the job's scores file and the settled live log.
+
+    The live log wins: once football-data.co.uk has a match, that result replaces football-data.org's."""
+    import json
+    out: dict = {}
+    try:
+        for s in json.loads(scores_path(cache).read_text()).get("scores", []):
+            out[(s["league"], s["date"], s["home"], s["away"])] = {**s, "provisional": True}
+    except (OSError, ValueError, KeyError, AttributeError):
+        pass
+    for r in load_shared_live(cache):
+        if r["fthg"] is not None and r["ftag"] is not None:
+            out[(r["league"], r["date"], r["home"], r["away"])] = {
+                "fthg": r["fthg"], "ftag": r["ftag"], "hthg": r["hthg"], "htag": r["htag"],
+                "provisional": r.get("provisional", False)}
+    return out
+
+
+def load_schedule(cache: Path | None = None) -> dict | None:
+    """When the scheduled job runs ({"runs_per_day": n, "slots_utc": ["HH:MM", ...]}), as it last said."""
+    import json
+    try:
+        sch = json.loads(scores_path(cache).read_text()).get("schedule")
+        return sch if isinstance(sch, dict) and isinstance(sch.get("slots_utc"), list) else None
+    except (OSError, ValueError, AttributeError):
+        return None
 
 
 def write_backtest(rows: list[dict], path: Path = BACKTEST_FILE) -> None:

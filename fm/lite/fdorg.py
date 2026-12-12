@@ -102,6 +102,44 @@ def pair(entry: dict, candidates: list[dict]) -> dict | None:
     return scored[0][1]
 
 
+def once_per_league(today: date, fetch=finished, days: int = 14):
+    """One request per league and run (the free plan allows 10 a minute): the last `days` days, filtered."""
+    got: dict[str, list[dict]] = {}
+
+    def cached(league: str, since: date, until: date, key: str) -> list[dict]:
+        if league not in got:
+            got[league] = fetch(league, today - timedelta(days=days), today, key)
+        return [m for m in got[league] if since.isoformat() <= m["utc"][:10] <= until.isoformat()]
+    return cached
+
+
+def scores(cards: list, now: datetime, key: str | None = None, fetch=finished, days: int = 3) -> list[dict]:
+    """Final scores for matches that kicked off in the last few days, saved in the log or not."""
+    key = key or api_key()
+    if not key:
+        return []
+    today = now.date()
+    by_league: dict[str, list] = {}
+    for c in cards:
+        ko = data.uk_to_utc(date.fromisoformat(c.date), c.time or "")
+        if c.league in COMPETITIONS and ko is not None and ko <= now and c.date >= (today - timedelta(days=days)).isoformat():
+            by_league.setdefault(c.league, []).append(c)
+    out = []
+    for league, cs in by_league.items():
+        try:
+            matches = fetch(league, today - timedelta(days=days + 1), today, key)
+        except Exception:   # a missing score only means the card shows no score yet
+            continue
+        for c in cs:
+            m = pair({"date": c.date, "time": c.time, "home": c.home, "away": c.away},
+                     [m for m in matches if m["utc"][:10] == c.date])
+            if m:
+                out.append({"league": league, "date": c.date, "home": c.home, "away": c.away,
+                            "fthg": m["fthg"], "ftag": m["ftag"], "hthg": m["hthg"], "htag": m["htag"],
+                            "src": "football-data.org"})
+    return out
+
+
 def settle(log: dict, today: date, key: str | None = None, fetch=finished) -> dict:
     """Settle open log entries from football-data.org. Returns counts per league; skips without a key."""
     key = key or api_key()
