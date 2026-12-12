@@ -65,7 +65,8 @@ def run(log_file: Path, summary_file: Path | None, cache: Path, now: datetime | 
     log = predict.load_log(cache)
     fetch = fdorg.once_per_league(today, fetch)
     early = fdorg.settle(log, today, fetch=fetch)
-    final = fdorg.scores(played, now, fetch=fetch, days=SCORE_DAYS)
+    score_stats: dict = {}
+    final = fdorg.scores(played, now, fetch=fetch, days=SCORE_DAYS, stats=score_stats)
     if scores_file:
         scores_file.parent.mkdir(parents=True, exist_ok=True)
         scores_file.write_text(json.dumps({"updated": now.isoformat(timespec="minutes"),
@@ -76,7 +77,7 @@ def run(log_file: Path, summary_file: Path | None, cache: Path, now: datetime | 
     if summary_file:
         summary_file.write_text(summary(record.load_live(cache), now))
     return {"cards": built, "football-data.org": early if fdorg.api_key() else "no key",
-            "scores": len(final), "entries": len(log), "open": sum(e["hit"] is None for e in log.values())}
+            "scores": len(final), "scores by league": score_stats, "entries": len(log), "open": sum(e["hit"] is None for e in log.values())}
 
 
 def _pct(x) -> str:
