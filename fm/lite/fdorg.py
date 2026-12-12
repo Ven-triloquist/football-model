@@ -48,10 +48,10 @@ def finished(league: str, since: date, until: date, key: str) -> list[dict]:
     out = []
     for m in d.get("matches", []):
         ft, ht = (m.get("score") or {}).get("fullTime") or {}, (m.get("score") or {}).get("halfTime") or {}
-        if None in (ft.get("home"), ft.get("away"), ht.get("home"), ht.get("away")):
-            continue
+        if None in (ft.get("home"), ft.get("away")):
+            continue   # no half-time score is kept: the card can still show the final score
         out.append({"utc": m.get("utcDate", ""), "home": _names(m.get("homeTeam")), "away": _names(m.get("awayTeam")),
-                    "fthg": ft["home"], "ftag": ft["away"], "hthg": ht["home"], "htag": ht["away"]})
+                    "fthg": ft["home"], "ftag": ft["away"], "hthg": ht.get("home"), "htag": ht.get("away")})
     return out
 
 
@@ -113,8 +113,11 @@ def once_per_league(today: date, fetch=finished, days: int = 14):
     return cached
 
 
-def scores(cards: list, now: datetime, key: str | None = None, fetch=finished, days: int = 3) -> list[dict]:
-    """Final scores for matches that kicked off in the last few days, saved in the log or not."""
+def scores(cards: list, now: datetime, key: str | None = None, fetch=finished, days: int = 3,
+           stats: dict | None = None) -> list[dict]:
+    """Final scores for matches that kicked off in the last few days, saved in the log or not.
+
+    `stats`, if given, gets per league: kicked off / finished at football-data.org / paired (or the error)."""
     key = key or api_key()
     if not key:
         return []
@@ -128,8 +131,11 @@ def scores(cards: list, now: datetime, key: str | None = None, fetch=finished, d
     for league, cs in by_league.items():
         try:
             matches = fetch(league, today - timedelta(days=days + 1), today, key)
-        except Exception:   # a missing score only means the card shows no score yet
+        except Exception as ex:   # a missing score only means the card shows no score yet
+            if stats is not None:
+                stats[league] = f"error: {ex}"
             continue
+        n0 = len(out)
         for c in cs:
             m = pair({"date": c.date, "time": c.time, "home": c.home, "away": c.away},
                      [m for m in matches if m["utc"][:10] == c.date])
@@ -137,6 +143,8 @@ def scores(cards: list, now: datetime, key: str | None = None, fetch=finished, d
                 out.append({"league": league, "date": c.date, "home": c.home, "away": c.away,
                             "fthg": m["fthg"], "ftag": m["ftag"], "hthg": m["hthg"], "htag": m["htag"],
                             "src": "football-data.org"})
+        if stats is not None:
+            stats[league] = f"{len(cs)} kicked off, {len(matches)} finished there, {len(out) - n0} paired"
     return out
 
 
@@ -163,7 +171,7 @@ def settle(log: dict, today: date, key: str | None = None, fetch=finished) -> di
         for e in entries:
             same_day = [m for m in matches if m["utc"][:10] == e["date"]]
             m = pair(e, same_day)
-            if m:
+            if m and None not in (m["hthg"], m["htag"]):   # settling needs the half-time score too
                 settle_entry(e, m["fthg"], m["ftag"], m["hthg"], m["htag"], src="football-data.org")
                 n += 1
         counts[league] = n

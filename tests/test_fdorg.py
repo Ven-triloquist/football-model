@@ -85,7 +85,8 @@ def test_scheduled_run_writes_the_log_and_a_summary(monkeypatch, tmp_path):
     cache.mkdir()
     out = scheduled.run(live / "pick_log.json", live / "LIVE.md", cache,
                         now=datetime(2026, 12, 13, 9, 0, tzinfo=timezone.utc))
-    assert out == {"cards": {"eredivisie": 1}, "football-data.org": "no key", "scores": 0, "entries": 1, "open": 1}
+    assert out == {"cards": {"eredivisie": 1}, "football-data.org": "no key", "scores": 0, "scores by league": {},
+                   "entries": 1, "open": 1}
     assert len(json.loads((live / "pick_log.json").read_text())) == 1
     page = (live / "LIVE.md").read_text()
     assert "06:00 Suriname" in page and "T0 v T1" in page
@@ -113,6 +114,7 @@ def test_scores_for_the_cards_with_one_request_per_league(monkeypatch, tmp_path)
                         scores_file=live / "scores.json", fetch=fetch)
     assert calls == ["eredivisie"]                       # settling and scores share one request
     assert out["football-data.org"] == {"eredivisie": 1} and out["scores"] == 1
+    assert out["scores by league"] == {"eredivisie": "1 kicked off, 1 finished there, 1 paired"}
     sc = json.loads((live / "scores.json").read_text())["scores"]
     assert sc == [{"league": "eredivisie", "date": "2026-12-13", "home": "T0", "away": "T1", "fthg": 3, "ftag": 1,
                    "hthg": 2, "htag": 0, "src": "football-data.org"}]
@@ -156,3 +158,11 @@ def test_a_late_match_gets_its_score_after_the_utc_date_turns(monkeypatch, tmp_p
                         scores_file=live / "scores.json", fetch=fetch)
     assert out["scores"] == 1
     assert json.loads((live / "scores.json").read_text())["scores"][0]["date"] == "2026-12-13"
+
+
+def test_a_match_without_a_half_time_score_shows_its_score_but_is_not_settled():
+    log = {"a": _entry("Man United", "Man City")}
+    m = _api(["Man United"], ["Man City"], ft=(2, 2))
+    m["hthg"] = m["htag"] = None
+    assert fdorg.settle(log, date(2026, 12, 13), key="k", fetch=lambda *a: [m]) == {"premier_league": 0}
+    assert log["a"]["hit"] is None
