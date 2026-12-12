@@ -129,10 +129,12 @@ def test_the_saved_schedule_matches_the_workflow(monkeypatch):
     import re
     from pathlib import Path
     wf = (Path(__file__).resolve().parents[1] / ".github/workflows/live-log.yml").read_text()
-    crons = re.findall(r'cron: "(\d+) (\d+) \* \* \*"', wf)
-    assert [f"{int(h):02d}:{int(m):02d}" for m, h in crons] == scheduled.SLOTS
-    gates = re.findall(r"github.event.schedule == '(\d+) (\d+) \* \* \*' && .*?>= (\d)", wf)
-    assert [(f"{int(h):02d}:{int(m):02d}", int(n)) for m, h, n in gates] == [(s, i + 1) for i, s in enumerate(scheduled.SLOTS)]
+    assert "schedule:" not in wf and "workflow_dispatch:" in wf   # started from outside (cron-job.org)
+    listed = re.findall(r"#\s+\d\. (\d\d:\d\d) UTC \((\d\d:\d\d) Suriname\)", wf)
+    assert [utc for utc, _ in listed] == scheduled.SLOTS
+    for utc, sr in listed:   # Suriname is UTC-3
+        h, m = map(int, utc.split(":"))
+        assert sr == f"{(h - 3) % 24:02d}:{m:02d}"
     monkeypatch.setenv("LIVE_LOG_RUNS_PER_DAY", "3")
     assert scheduled.schedule(scheduled.runs_per_day()) == {"runs_per_day": 3, "slots_utc": ["10:13", "13:37", "17:23"]}
     monkeypatch.setenv("LIVE_LOG_RUNS_PER_DAY", "nonsense")

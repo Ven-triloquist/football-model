@@ -51,8 +51,7 @@ Look (0.8.0): a dark "matchday" theme, one colour per league and per team, the B
   the match, for every recent match whether saved or not), and from the settled live log. Next to the status line a
   chip counts down to the job's next run (*Next update ~14:23 · in 1h 52m*); the job saves its run times in
   `scores.json`, so the app follows `LIVE_LOG_RUNS_PER_DAY` once the job has run with a new value. While the
-  app is open it fetches the new data by itself about 12 minutes after each run (GitHub often starts
-  scheduled runs a few minutes late). Tap a card for the
+  app is open it fetches the new data by itself about 12 minutes after each run. Tap a card for the
   full match: model vs Bet365 per outcome with the gap, the 80% band, over/under goal lines, team-to-score and
   half markets, and a correct-score heatmap (0–5 goals each). Kick-off times are converted from UK time to the device's own time zone. The last
   cards show instantly at start; downloads (in parallel) and refits run in the background, and a league is
@@ -73,17 +72,37 @@ Look (0.8.0): a dark "matchday" theme, one colour per league and per team, the B
 
 ### The scheduled live log (no app needed)
 
-`.github/workflows/live-log.yml` runs up to eight times a day and calls `python -m fm.lite.scheduled`.
-How many: the repository variable `LIVE_LOG_RUNS_PER_DAY` (GitHub: *Settings → Secrets and variables →
-Actions → Variables*), a whole number 0–8, default 5, 0 pauses it. The slots are used in order of
-usefulness (13:37, 17:23, 10:13, 05:41, 21:53, 15:47, 19:29, 01:17 UTC), so even one run a day saves every
-match about a day ahead; switched-off slots are skipped before a runner starts and bill nothing. It saves every upcoming match of the seven leagues before kick-off and settles
-finished ones, on the `live-log` branch: `pick_log.json` (same format as the app's log), `scores.json` (final
-scores of recent matches, for the cards) and `LIVE.md`, a page
+`.github/workflows/live-log.yml` calls `python -m fm.lite.scheduled`. It saves every upcoming match of the
+seven leagues before kick-off and settles finished ones, on the `live-log` branch: `pick_log.json` (same
+format as the app's log), `scores.json` (final scores of recent matches, for the cards) and `LIVE.md`, a page
 to read on GitHub with the totals, the latest results and the saved upcoming matches. Each run takes about
-five seconds. The repository is public, so GitHub's standard runners cost nothing (a private repository
-would bill one Actions minute per run). GitHub turns off scheduled workflows in a public repository after
-60 days without activity; re-enable it under *Actions → Live log* if that happens.
+ten seconds. The repository is public, so GitHub's standard runners cost nothing.
+
+**What starts it.** GitHub's own schedule did not fire reliably for this repository (no run for the first
+day, then hours late), so [cron-job.org](https://cron-job.org) (free) starts the workflow through GitHub's
+API, five jobs a day:
+
+| UTC | Suriname | Crontab in cron-job.org (time zone America/Cayenne = UTC−3) | Why |
+|---|---|---|---|
+| 05:41 | 02:41 | `41 2 * * *` | overnight results |
+| 10:13 | 07:13 | `13 7 * * *` | before the weekend's early kick-offs |
+| 13:37 | 10:37 | `37 10 * * *` | after football-data.co.uk publishes the fixtures |
+| 17:23 | 14:23 | `23 14 * * *` | before the evening kick-offs |
+| 21:53 | 18:53 | `53 18 * * *` | the evening's results |
+
+Each job: POST to
+`https://api.github.com/repos/Ven-triloquist/football-model/actions/workflows/live-log.yml/dispatches`,
+body `{"ref":"main"}`, headers `Authorization: Bearer <token>`, `Accept: application/vnd.github+json`,
+`Content-Type: application/json`; a good call answers 204. The token is a GitHub fine-grained token limited
+to this repository with only *Actions: read and write* (it can start and cancel workflows here, nothing
+else). **It expires after a year (December 2027)**: make a new one under *GitHub → Settings → Developer
+settings → Fine-grained tokens* and paste it into the five jobs; until then the jobs answer 401 and the
+log stops updating. A run by hand (*Actions → Live log → Run workflow*) always works.
+
+The repository variable `LIVE_LOG_RUNS_PER_DAY` (*Settings → Secrets and variables → Actions →
+Variables*, default 5) no longer decides whether a run goes; it tells the app's countdown which times to
+expect, counting in the order 13:37, 17:23, 10:13, 05:41, 21:53 (then 15:47, 19:29, 01:17 UTC). If you
+switch cron-job.org jobs off, switch off from the end of that order and set the variable to match.
 
 Results come from football-data.co.uk (final) and, if the repository has a `FOOTBALL_DATA_ORG_KEY` secret,
 earlier from [football-data.org](https://www.football-data.org)'s free plan (`fm/lite/fdorg.py`). Its team
