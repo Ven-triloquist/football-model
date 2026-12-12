@@ -11,15 +11,16 @@ name: Live log
 # A run by hand (Actions -> Live log -> Run workflow) always goes too.
 #
 # The times, in the order of usefulness that LIVE_LOG_RUNS_PER_DAY counts (the app's countdown
-# shows the first N; default 5 = the five cron-job.org jobs):
+# shows the first N; default 5). All at :37, so one cron-job.org job starts them all: crontab
+# "37 2,7,10,14,18 * * *" in time zone America/Cayenne (UTC-3, as Suriname).
 #   1. 13:37 UTC (10:37 Suriname)  after football-data.co.uk publishes the weekend's fixtures
-#   2. 17:23 UTC (14:23 Suriname)  before the evening kick-offs
-#   3. 10:13 UTC (07:13 Suriname)  before the weekend's early kick-offs
-#   4. 05:41 UTC (02:41 Suriname)  overnight results
-#   5. 21:53 UTC (18:53 Suriname)  the evening's results
-#   6. 15:47 UTC (12:47 Suriname)  before the late-afternoon games
-#   7. 19:29 UTC (16:29 Suriname)  between the evening games
-#   8. 01:17 UTC (22:17 Suriname)  late results
+#   2. 17:37 UTC (14:37 Suriname)  before the evening kick-offs
+#   3. 10:37 UTC (07:37 Suriname)  before the weekend's early kick-offs
+#   4. 05:37 UTC (02:37 Suriname)  overnight results
+#   5. 21:37 UTC (18:37 Suriname)  the evening's results
+#   6. 15:37 UTC (12:37 Suriname)  before the late-afternoon games
+#   7. 19:37 UTC (16:37 Suriname)  between the evening games
+#   8. 01:37 UTC (22:37 Suriname)  late results
 # Each run takes about 10 seconds; free on a public repository.
 on:
   workflow_dispatch:
