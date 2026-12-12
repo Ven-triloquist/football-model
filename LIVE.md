@@ -1,11 +1,17 @@
 # Live record
 
-Updated Sat 12 Dec 13:45 UTC (10:45 Suriname) by the scheduled job, app model v0.8.0.
+Updated Sat 12 Dec 15:27 UTC (12:27 Suriname) by the scheduled job, app model v0.8.0.
 Every match is saved before kick-off and never changed after it. Results: football-data.org when available (provisional), football-data.co.uk final.
 
-* Saved: 60 matches, settled: 0
-* Picks: none settled yet
-* Model vs Bet365: nothing settled yet
+* Saved: 60 matches, settled: 1
+* Picks that came true: 1 of 1 (100%); the model claimed 78%
+* Home/draw/away error (RPS, lower is better): model 0.1375, Bet365 0.1300 over 1 matches
+
+## Latest results
+
+| Date | Match | H / D / A | Pick | Score | |
+|---|---|---|---|---|---|
+| 2026-12-12 | Levante v Alaves | 39% / 26% / 35% | Goal in the 2nd half 78% | 3.0-3.0 | ✅ |
 
 ## Saved, waiting for the result
 
@@ -25,7 +31,6 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | 2026-12-12 | Ipswich v Newcastle | 19% / 21% / 60% | Goal in the 1st half 76% |
 | 2026-12-12 | Le Havre v Le Mans | 37% / 23% / 40% | Le Mans under 2.5 goals 80% |
 | 2026-12-12 | Lecce v Sassuolo | 37% / 26% / 37% | Goal in the 2nd half 76% |
-| 2026-12-12 | Levante v Alaves | 39% / 26% / 35% | Goal in the 2nd half 78% |
 | 2026-12-12 | Liverpool v Leeds | 56% / 24% / 20% | Goal in the 1st half 73% |
 | 2026-12-12 | M'gladbach v Ein Frankfurt | 36% / 25% / 39% | Goal in the 1st half 80% |
 | 2026-12-12 | Malaga v Barcelona | 3% / 5% / 92% | Over 1.5 2nd-half goals 79% |

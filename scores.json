@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T13:45+00:00",
+ "updated": "2026-12-12T15:27+00:00",
  "schedule": {
   "runs_per_day": 5,
   "slots_utc": [
@@ -12,14 +12,25 @@
  },
  "scores": [
   {
-   "league": "serie_a",
-   "date": "2026-12-11",
-   "home": "Udinese",
-   "away": "Frosinone",
-   "fthg": 2,
+   "league": "la_liga",
+   "date": "2026-12-12",
+   "home": "Levante",
+   "away": "Alaves",
+   "fthg": 3,
    "ftag": 3,
-   "hthg": 1,
-   "htag": 2,
+   "hthg": 2,
+   "htag": 0,
+   "src": "football-data.org"
+  },
+  {
+   "league": "ligue_1",
+   "date": "2026-12-11",
+   "home": "Auxerre",
+   "away": "Toulouse",
+   "fthg": 1,
+   "ftag": 1,
+   "hthg": 0,
+   "htag": 0,
    "src": "football-data.org"
   }
  ]
