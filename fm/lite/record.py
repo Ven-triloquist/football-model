@@ -1,7 +1,9 @@
 """Track record: how the model's past predictions did, against the results and against the bookmaker.
 
 Two sources, never mixed:
-- live: picks this device logged before kick-off (predict.log_and_settle), settled from results.
+- live: every match saved before kick-off by the scheduled job on GitHub (fm/lite/scheduled.py,
+  .github/workflows/live-log.yml), settled from results. One record for every device: the app
+  downloads it from the live-log branch (LIVE_URL) and keeps the last copy for when it is offline.
 - backtest: the walk-forward test seasons 2020/21 onward, bundled as backtest_record.csv.gz
   (written by `python -m fm export-record`). Every prediction there was made with data from
   before the match only, by the full model with the same tuned settings the app uses.
@@ -17,7 +19,10 @@ import math
 from datetime import date, timedelta
 from pathlib import Path
 
+from . import data
 from .predict import PICK_MARKETS, VALUE_EDGE, load_log
+
+LIVE_URL = "https://raw.githubusercontent.com/Ven-triloquist/football-model/live-log/pick_log.json"
 
 BACKTEST_FILE = Path(__file__).with_name("backtest_record.csv.gz")
 GAP_FLAG = 0.10   # model and bookmaker differ by this much on home, draw or away: "check team news"
@@ -57,14 +62,39 @@ def load_backtest() -> list[dict]:
         return [_row(d, "backtest") for d in csv.DictReader(fh)]
 
 
-def load_live(cache: Path | None = None) -> list[dict]:
+def _live_rows(log: dict) -> list[dict]:
     out = []
-    for e in load_log(cache).values():
+    for e in log.values():
         r = _row(e, "live")
         if r["hit"] is None and e.get("hit") is not None:   # entries logged before 0.3.0 kept no half-time score
             r["hit"] = bool(e["hit"])
+        r["provisional"] = e.get("src") == "football-data.org"
         out.append(r)
     return out
+
+
+def load_live(cache: Path | None = None) -> list[dict]:
+    """The pick log in a cache folder (the scheduled job's own working copy)."""
+    return _live_rows(load_log(cache))
+
+
+def shared_live_path(cache: Path | None = None) -> Path:
+    return (cache or data.default_cache_dir()) / "live_log.json"
+
+
+def fetch_shared_live(cache: Path | None = None) -> None:
+    """Download the shared live log; on failure the last copy stays (raises only if there is none)."""
+    data.fetch(LIVE_URL, shared_live_path(cache), max_age_h=0)
+
+
+def load_shared_live(cache: Path | None = None) -> list[dict]:
+    """The shared live log as last downloaded; empty before the first download."""
+    import json
+    p = shared_live_path(cache)
+    try:
+        return _live_rows(json.loads(p.read_text()))
+    except (OSError, ValueError):
+        return []
 
 
 def write_backtest(rows: list[dict], path: Path = BACKTEST_FILE) -> None:

@@ -167,3 +167,36 @@ def test_app_call_uses_the_real_clock_not_midnight(monkeypatch, tmp_path):
     monkeypatch.setattr(predict, "datetime", Clock)
     predict.build_cards("eredivisie", date(2026, 12, 13), cache=tmp_path)
     assert predict.load_log(tmp_path) == {}
+
+
+def test_shared_live_log_is_read_and_kept_offline(monkeypatch, tmp_path):
+    log = {"k": {"league": "eredivisie", "date": "2026-12-13", "time": "15:00", "home": "Ajax", "away": "PSV",
+                 "v": "0.6.1", "pick_key": "O1.5", "p": 0.78, "hit": True, "pH": 0.5, "pD": 0.25, "pA": 0.25,
+                 "fthg": 2, "ftag": 1, "hthg": 1, "htag": 0, "src": "football-data.org"}}
+    calls = []
+
+    def fake_download(url):
+        calls.append(url)
+        return json.dumps(log).encode()
+    monkeypatch.setattr(data, "_download", fake_download)
+    assert record.load_shared_live(tmp_path) == []                 # nothing downloaded yet
+    record.fetch_shared_live(tmp_path)
+    assert calls == [record.LIVE_URL]
+    rows = record.load_shared_live(tmp_path)
+    assert len(rows) == 1 and rows[0]["hit"] is True and rows[0]["provisional"] and rows[0]["v"] == "0.6.1"
+
+    def offline(url):
+        raise OSError("no network")
+    monkeypatch.setattr(data, "_download", offline)
+    record.fetch_shared_live(tmp_path)                             # offline: the last copy stays
+    assert len(record.load_shared_live(tmp_path)) == 1
+
+
+def test_the_app_does_not_keep_its_own_log(monkeypatch, tmp_path):
+    from datetime import datetime, timezone
+    hist, fx = _synthetic_league(date(2026, 12, 12))
+    monkeypatch.setattr(data, "load_history", lambda *a, **k: list(hist))
+    monkeypatch.setattr(data, "load_fixtures", lambda *a, **k: list(fx))
+    predict.build_cards("eredivisie", date(2026, 12, 12), cache=tmp_path, log=False,
+                        now=datetime(2026, 12, 12, 9, 0, tzinfo=timezone.utc))
+    assert predict.load_log(tmp_path) == {}

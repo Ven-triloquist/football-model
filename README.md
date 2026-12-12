@@ -50,13 +50,15 @@ tablet) in a side rail, with the match cards in a grid of two or three columns.
   * *Backtest*: every test-season prediction (2020/21 onward, about 15,000 matches) bundled with the app
     (`fm/lite/backtest_record.csv.gz`, written by `python -m fm export-record`), scored with the app's own
     pick rule.
-  * *Live*: the predictions this device saved before kick-off, each marked with the app version that saved
-    it (entries saved by 0.4.0 and earlier are grouped as older versions). The app saves every upcoming match each time it
-    updates and stops updating an entry at kick-off. football-data.co.uk publishes the weekend's fixtures
-    on Friday around midday UK time and the weekend's results on Monday night (seen in December 2026), so
-    open the app once between Friday midday and the first kick-off, and again from Tuesday.
-    (Before 0.6.1 the app judged kick-off from midnight, so it could still save a match that had started
-    that day; fixed in 0.6.1.)
+  * *Live*: the one shared record kept by the scheduled job below. The app downloads `pick_log.json` from
+    the public `live-log` branch each time it updates (and shows the last copy when offline), so the phone
+    and the desktop show the same matches whether or not they were open. Each entry is marked with the
+    version that saved it; results marked *early result* come from football-data.org and are confirmed or
+    replaced by football-data.co.uk a few days later. Since 0.7.0 the app no longer keeps a log of its own;
+    entries that only an older app saved on a device are not shown. (Before 0.6.1 the app judged kick-off
+    from midnight, so it could still save a match that had started that day.)
+  Once matches are settled, both start with up to four tiles (matches, picks that came true, model error, Bet365 closer on big gaps), then: model vs bookmaker (RPS against Bet365 with the margin removed), the matches where the two disagreed by 10+ points, the picks (hit rate vs claimed, by band), whether the
+  home/draw/away percentages come true, then every match with filters for league, period and hits/misses.
 
 ### The scheduled live log (no app needed)
 
@@ -67,7 +69,9 @@ usefulness (13:37, 17:23, 10:13, 05:41, 21:53, 15:47, 19:29, 01:17 UTC), so even
 match about a day ahead; switched-off slots are skipped before a runner starts and bill nothing. It saves every upcoming match of the seven leagues before kick-off and settles
 finished ones, on the `live-log` branch: `pick_log.json` (same format as the app's log) and `LIVE.md`, a page
 to read on GitHub with the totals, the latest results and the saved upcoming matches. Each run takes about
-five seconds and bills one Actions minute: about 30 a month per daily run (150 at the default 5).
+five seconds. The repository is public, so GitHub's standard runners cost nothing (a private repository
+would bill one Actions minute per run). GitHub turns off scheduled workflows in a public repository after
+60 days without activity; re-enable it under *Actions → Live log* if that happens.
 
 Results come from football-data.co.uk (final) and, if the repository has a `FOOTBALL_DATA_ORG_KEY` secret,
 earlier from [football-data.org](https://www.football-data.org)'s free plan (`fm/lite/fdorg.py`). Its team
@@ -76,8 +80,6 @@ is clearly best; football-data.co.uk's result replaces it when it arrives. To ad
 football-data.org (free), then on GitHub *Settings → Secrets and variables → Actions → New repository
 secret*, name `FOOTBALL_DATA_ORG_KEY`.
 
-  Once matches are settled, both start with up to four tiles (matches, picks that came true, model error, Bet365 closer on big gaps), then: model vs bookmaker (RPS against Bet365 with the margin removed), the matches where the two disagreed by 10+ points, the picks (hit rate vs claimed, by band), whether the
-  home/draw/away percentages come true, then every match with filters for league, period and hits/misses.
 
 `tests/test_lite_parity.py` checks the predictor against the backtested numpy model (ratings to
 1e-6, markets to 0.1 pp), including the draw-inflation variant. Each league uses its own tuned
