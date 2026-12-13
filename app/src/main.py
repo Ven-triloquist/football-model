@@ -558,6 +558,26 @@ def band_rows(bands: list[dict]) -> list[ft.Control]:
     return out
 
 
+TYPE_VERDICT = {   # verdict -> (chip text, colour)
+    "above": ("comes true more than claimed", GOOD_C), "below": ("comes true less than claimed", BAD_C),
+    "in line": ("as claimed", CYAN), "few": ("too few to tell", MUTED)}
+
+
+def type_rows(types: list[dict]) -> list[ft.Control]:
+    out = []
+    for t in types:
+        word, col = TYPE_VERDICT[t["verdict"]]
+        out.append(ft.Column([
+            ft.Row([txt(t["label"], 13, "Barlow SemiBold", expand=True),
+                    small(f"{t['hits']:,}/{t['n']:,}", size=11)], spacing=6),
+            ft.Row([txt(f"said {pct(t['claimed'])}", 13, color=CYAN, width=80),
+                    txt(f"happened {pct(t['hit_rate'])}", 13, width=110),
+                    ft.Container(content=small(word, size=11, color=col), expand=True)], spacing=6),
+            ft.Row([_two_bars(t["claimed"], t["hit_rate"])]),
+        ], spacing=4, opacity=0.6 if t["verdict"] == "few" else 1))
+    return out
+
+
 def summary_sections(s: dict, source: str) -> list[ft.Control]:
     vb, picks = s["vs_book"], s["picks"]
     out: list[ft.Control] = []
@@ -600,6 +620,14 @@ def summary_sections(s: dict, source: str) -> list[ft.Control]:
                   "What matters is that 'said' and 'happened' match.", size=11),
             legend(), *band_rows(picks["bands"]),
         ]))
+        if picks.get("types"):
+            out.append(_section("By pick type", [
+                small("Each type is only picked when it is the likeliest market up to 80%, so their hit rates "
+                      "look alike by design. What tells you something is a type coming true more or less often "
+                      "than the model said; that is only called when the gap is bigger than luck explains "
+                      f"(95%), and types with fewer than {record.FEW} picks are greyed out.", size=11),
+                legend(), *type_rows(picks["types"]),
+            ]))
     # 3. calibration of every home/draw/away probability
     if s["calibration"]:
         out.append(_section("Do the percentages come true?", [

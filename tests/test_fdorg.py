@@ -182,3 +182,27 @@ def test_a_match_not_finished_there_says_its_status():
                        fetch=lambda *a: rows, stats=stats)
     assert out == []   # a score in play is not a final score
     assert stats == {"bundesliga": "1 kicked off, 0 finished there, 0 paired; Hamburg v Schalke 04: IN_PLAY"}
+
+
+def test_pick_types_compare_each_type_with_its_own_claim():
+    from fm.lite import record
+    def rows(key, n, hits, p):
+        return [{"pick_key": key, "pick_p": p, "hit": i < hits, "home": "X", "away": "Y"} for i in range(n)]
+    types = {t["key"]: t for t in record.pick_types(rows("1H_O0.5", 400, 300, 0.77) + rows("O2.5", 400, 280, 0.77)
+                                                     + rows("U3.5", 400, 340, 0.77) + rows("BTTS", 5, 5, 0.73))}
+    assert types["1H_O0.5"]["verdict"] == "in line"      # 75% vs 77% claimed: within luck at n=400 (±4.1)
+    assert types["O2.5"]["verdict"] == "below"           # 70% vs 77%
+    assert types["U3.5"]["verdict"] == "above"           # 85% vs 77%
+    assert types["BTTS"]["verdict"] == "few"
+    assert types["1H_O0.5"]["label"] == "Goal in the 1st half" and types["O2.5"]["hits"] == 280
+    assert [t["key"] for t in record.pick_types(rows("BTTS", 5, 5, .73) + rows("O2.5", 9, 1, .7))] == ["O2.5", "BTTS"]
+
+
+def test_live_summary_lists_pick_types_and_whole_goals():
+    from fm.lite import scheduled
+    r = {"date": "2026-12-12", "home": "Levante", "away": "Alaves", "pH": .39, "pD": .26, "pA": .35, "pick_key": "2H_O0.5",
+         "pick_p": .78, "hit": True, "fthg": 3.0, "ftag": 3.0, "hthg": 1.0, "htag": 1.0, "oH": None, "oD": None, "oA": None,
+         "league": "la_liga", "season": None, "source": "live", "v": "0.8.0", "pO25": None}
+    page = scheduled.summary([r], datetime(2026, 12, 13, tzinfo=timezone.utc))
+    assert "| 3-3 |" in page and "## By pick type" in page
+    assert "| Goal in the 2nd half | 1 | 1 (100%) | 78% | too few to tell (under 30) |" in page

@@ -1,2 +1,2 @@
 """App and predictor version. app/pyproject.toml must carry the same number (a test checks)."""
-VERSION = "0.8.0"
+VERSION = "0.9.0"

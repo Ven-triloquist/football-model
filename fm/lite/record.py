@@ -259,7 +259,8 @@ def summarize(rows: list[dict]) -> dict:
     picks = {"n": len(pk), "hits": sum(r["hit"] for r in pk),
              "hit_rate": (sum(r["hit"] for r in pk) / len(pk)) if pk else None,
              "claimed": (sum(r["pick_p"] for r in pk) / len(pk)) if pk else None,
-             "bands": _bands([(r["pick_p"], r["hit"]) for r in pk], [0, .7, .74, .77, .8001])}
+             "bands": _bands([(r["pick_p"], r["hit"]) for r in pk], [0, .7, .74, .77, .8001]),
+             "types": pick_types(pk)}
     # 4. every home/draw/away probability: does "40%" happen 40% of the time?
     pairs = []
     for r in settled:
@@ -271,6 +272,31 @@ def summarize(rows: list[dict]) -> dict:
     return {"n": len(rows), "settled": len(settled), "vs_book": vs_book, "disagree": disagree, "bets": bets,
             "picks": picks,
             "calibration": cal}
+
+
+FEW = 30   # fewer picks of a type than this: too few to say anything
+
+
+def pick_types(pk: list[dict]) -> list[dict]:
+    """Per pick type: how often it came true against what the model claimed, most picked first.
+
+    Every type is only picked when it is the likeliest market up to 80%, so raw hit rates are alike by
+    design; the verdict compares each type with its own claim and only says above/below when the gap is
+    wider than chance alone would make it 95% of the time."""
+    by: dict[str, list[dict]] = {}
+    for r in pk:
+        by.setdefault(r["pick_key"], []).append(r)
+    out = []
+    for k, g in by.items():
+        n = len(g)
+        hit, said = sum(r["hit"] for r in g) / n, sum(r["pick_p"] for r in g) / n
+        margin = 1.96 * math.sqrt(max(said * (1 - said), 1e-9) / n)
+        verdict = ("few" if n < FEW else "above" if hit - said > margin
+                   else "below" if said - hit > margin else "in line")
+        out.append({"key": k, "label": pick_label({"pick_key": k, "home": "Home team", "away": "Away team"}),
+                    "n": n, "hits": sum(r["hit"] for r in g), "hit_rate": hit, "claimed": said,
+                    "margin": margin, "verdict": verdict})
+    return sorted(out, key=lambda t: (-t["n"], t["label"]))
 
 
 def _bands(pairs, edges) -> list[dict]:

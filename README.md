@@ -67,7 +67,7 @@ Look (0.8.0): a dark "matchday" theme, one colour per league and per team, the B
     replaced by football-data.co.uk a few days later. Since 0.7.0 the app no longer keeps a log of its own;
     entries that only an older app saved on a device are not shown. (Before 0.6.1 the app judged kick-off
     from midnight, so it could still save a match that had started that day.)
-  Once matches are settled, both start with up to four tiles (matches, picks that came true, model error, Bet365 closer on big gaps), then: model vs bookmaker (RPS against Bet365 with the margin removed), the matches where the two disagreed by 10+ points, the picks (hit rate vs claimed, by band), whether the
+  Once matches are settled, both start with up to four tiles (matches, picks that came true, model error, Bet365 closer on big gaps), then: model vs bookmaker (RPS against Bet365 with the margin removed), the matches where the two disagreed by 10+ points, the picks (hit rate vs claimed, by band), each pick type against its own claim (*more than claimed* or *less than claimed* only when the gap is bigger than luck explains at 95%; under 30 picks greyed out; also in `LIVE.md`), whether the
   home/draw/away percentages come true, then every match with filters for league, period and hits/misses.
 
 ### The scheduled live log (no app needed)

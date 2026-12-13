@@ -116,7 +116,7 @@ def test_main_renders_both_screens(monkeypatch, tmp_path):
     page.data["navbar"].on_change(SimpleNamespace(control=SimpleNamespace(selected_index=1)))
     assert isinstance(body.controls[1], ft.ResponsiveRow)                 # headline tiles
     texts = [c.content.content.controls[0].value for c in body.controls if isinstance(c, ft.Card)]
-    assert texts[:4] == ["Model vs bookmaker", "When they disagree", "Picks", "Do the percentages come true?"]
+    assert texts[:5] == ["Model vs bookmaker", "When they disagree", "Picks", "By pick type", "Do the percentages come true?"]
     page.data["src"].on_change(SimpleNamespace(control=SimpleNamespace(selected=["live"])))
     page_text = " ".join(t for c in body.controls for t in _texts(c))
     assert "Ajax v PSV" in page_text and "saved by v0.6.1" in page_text and "early result" in page_text
