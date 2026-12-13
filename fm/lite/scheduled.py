@@ -85,6 +85,10 @@ def _pct(x) -> str:
     return "–" if x is None else f"{x:.0%}"
 
 
+def _goals(x) -> str:
+    return "?" if x is None else f"{x:.0f}"
+
+
 def summary(rows: list[dict], now: datetime) -> str:
     """A page to read on GitHub: the totals, the latest results and what is coming."""
     s = record.summarize(rows)
@@ -108,7 +112,15 @@ def summary(rows: list[dict], now: datetime) -> str:
         for r in done[:40]:
             out.append(f"| {r['date']} | {r['home']} v {r['away']} | {_pct(r['pH'])} / {_pct(r['pD'])} / "
                        f"{_pct(r['pA'])} | {record.pick_label(r)} {_pct(r['pick_p'])} | "
-                       f"{r['fthg']}-{r['ftag']} | {'✅' if r['hit'] else '❌'} |")
+                       f"{_goals(r['fthg'])}-{_goals(r['ftag'])} | {'✅' if r['hit'] else '❌'} |")
+        out.append("")
+    if pk["n"]:
+        verdict = {"above": "more than claimed", "below": "less than claimed", "in line": "as claimed",
+                   "few": f"too few to tell (under {record.FEW})"}
+        out += ["## By pick type", "", "| Pick type | Picks | Came true | Claimed | |", "|---|---|---|---|---|"]
+        for t in pk["types"]:
+            out.append(f"| {t['label']} | {t['n']} | {t['hits']} ({_pct(t['hit_rate'])}) | {_pct(t['claimed'])} | "
+                       f"{verdict[t['verdict']]} |")
         out.append("")
     todo = sorted((r for r in rows if r["hit"] is None), key=lambda r: (r["date"], r["home"]))
     if todo:
