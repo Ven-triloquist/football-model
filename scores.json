@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T21:37+00:00",
+ "updated": "2026-12-13T05:37+00:00",
  "schedule": {
   "runs_per_day": 5,
   "slots_utc": [
@@ -31,6 +31,17 @@
    "ftag": 0,
    "hthg": 0,
    "htag": 0,
+   "src": "football-data.org"
+  },
+  {
+   "league": "eredivisie",
+   "date": "2026-12-12",
+   "home": "Zwolle",
+   "away": "Excelsior",
+   "fthg": 0,
+   "ftag": 2,
+   "hthg": 0,
+   "htag": 2,
    "src": "football-data.org"
   },
   {
@@ -79,6 +90,17 @@
   },
   {
    "league": "la_liga",
+   "date": "2026-12-11",
+   "home": "Elche",
+   "away": "Sevilla",
+   "fthg": 0,
+   "ftag": 0,
+   "hthg": 0,
+   "htag": 0,
+   "src": "football-data.org"
+  },
+  {
+   "league": "la_liga",
    "date": "2026-12-12",
    "home": "Levante",
    "away": "Alaves",
@@ -106,6 +128,28 @@
    "away": "Barcelona",
    "fthg": 0,
    "ftag": 6,
+   "hthg": 0,
+   "htag": 3,
+   "src": "football-data.org"
+  },
+  {
+   "league": "la_liga",
+   "date": "2026-12-12",
+   "home": "Betis",
+   "away": "Santander",
+   "fthg": 1,
+   "ftag": 1,
+   "hthg": 0,
+   "htag": 1,
+   "src": "football-data.org"
+  },
+  {
+   "league": "bundesliga",
+   "date": "2026-12-11",
+   "home": "Hamburg",
+   "away": "Schalke 04",
+   "fthg": 1,
+   "ftag": 3,
    "hthg": 0,
    "htag": 3,
    "src": "football-data.org"
@@ -177,6 +221,50 @@
    "src": "football-data.org"
   },
   {
+   "league": "serie_a",
+   "date": "2026-12-12",
+   "home": "Cagliari",
+   "away": "Venezia",
+   "fthg": 0,
+   "ftag": 0,
+   "hthg": 0,
+   "htag": 0,
+   "src": "football-data.org"
+  },
+  {
+   "league": "serie_a",
+   "date": "2026-12-12",
+   "home": "Lecce",
+   "away": "Sassuolo",
+   "fthg": 0,
+   "ftag": 1,
+   "hthg": 0,
+   "htag": 1,
+   "src": "football-data.org"
+  },
+  {
+   "league": "serie_a",
+   "date": "2026-12-12",
+   "home": "Como",
+   "away": "Bologna",
+   "fthg": 2,
+   "ftag": 1,
+   "hthg": 0,
+   "htag": 1,
+   "src": "football-data.org"
+  },
+  {
+   "league": "ligue_1",
+   "date": "2026-12-11",
+   "home": "Auxerre",
+   "away": "Toulouse",
+   "fthg": 1,
+   "ftag": 1,
+   "hthg": 0,
+   "htag": 0,
+   "src": "football-data.org"
+  },
+  {
    "league": "ligue_1",
    "date": "2026-12-12",
    "home": "Paris SG",
@@ -185,6 +273,61 @@
    "ftag": 0,
    "hthg": 2,
    "htag": 0,
+   "src": "football-data.org"
+  },
+  {
+   "league": "ligue_1",
+   "date": "2026-12-12",
+   "home": "Angers",
+   "away": "Strasbourg",
+   "fthg": 1,
+   "ftag": 0,
+   "hthg": 1,
+   "htag": 0,
+   "src": "football-data.org"
+  },
+  {
+   "league": "ligue_1",
+   "date": "2026-12-12",
+   "home": "Brest",
+   "away": "Troyes",
+   "fthg": 0,
+   "ftag": 1,
+   "hthg": 0,
+   "htag": 0,
+   "src": "football-data.org"
+  },
+  {
+   "league": "ligue_1",
+   "date": "2026-12-12",
+   "home": "Le Havre",
+   "away": "Le Mans",
+   "fthg": 2,
+   "ftag": 0,
+   "hthg": 1,
+   "htag": 0,
+   "src": "football-data.org"
+  },
+  {
+   "league": "ligue_1",
+   "date": "2026-12-12",
+   "home": "Nice",
+   "away": "Lens",
+   "fthg": 1,
+   "ftag": 2,
+   "hthg": 0,
+   "htag": 1,
+   "src": "football-data.org"
+  },
+  {
+   "league": "primeira_liga",
+   "date": "2026-12-11",
+   "home": "Academico Viseu",
+   "away": "Arouca",
+   "fthg": 1,
+   "ftag": 1,
+   "hthg": 0,
+   "htag": 1,
    "src": "football-data.org"
   },
   {
@@ -207,6 +350,17 @@
    "ftag": 2,
    "hthg": 0,
    "htag": 1,
+   "src": "football-data.org"
+  },
+  {
+   "league": "primeira_liga",
+   "date": "2026-12-12",
+   "home": "Gil Vicente",
+   "away": "Sp Lisbon",
+   "fthg": 0,
+   "ftag": 4,
+   "hthg": 0,
+   "htag": 0,
    "src": "football-data.org"
   }
  ]
