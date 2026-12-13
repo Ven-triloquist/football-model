@@ -1,16 +1,18 @@
 # Live record
 
-Updated Sun 13 Dec 10:37 UTC (07:37 Suriname) by the scheduled job, app model v0.10.0.
+Updated Sun 13 Dec 13:37 UTC (10:37 Suriname) by the scheduled job, app model v0.10.0.
 Every match is saved before kick-off and never changed after it. Results: football-data.org when available (provisional), football-data.co.uk final.
 
-* Saved: 60 matches, settled: 27
-* Picks that came true: 18 of 27 (67%); the model claimed 77%
-* Home/draw/away error (RPS, lower is better): model 0.2066, Bet365 0.2065 over 27 matches
+* Saved: 60 matches, settled: 29
+* Picks that came true: 20 of 29 (69%); the model claimed 78%
+* Home/draw/away error (RPS, lower is better): model 0.2040, Bet365 0.2060 over 29 matches
 
 ## Latest results
 
 | Date | Match | H / D / A | Pick | Score | |
 |---|---|---|---|---|---|
+| 2026-12-13 | PSV Eindhoven v Telstar | 86% / 9% / 5% | Telstar under 1.5 goals 76% | 4-1 | ✅ |
+| 2026-12-13 | Lazio v Roma | 32% / 24% / 44% | Roma under 2.5 goals 80% | 2-1 | ✅ |
 | 2026-12-12 | Zwolle v Excelsior | 42% / 25% / 33% | Zwolle to score 79% | 0-2 | ❌ |
 | 2026-12-12 | Villarreal v Vallecano | 63% / 21% / 16% | Over 1.5 goals 79% | 2-0 | ✅ |
 | 2026-12-12 | Utrecht v For Sittard | 57% / 23% / 21% | Goal in the 1st half 75% | 1-0 | ✅ |
@@ -47,9 +49,10 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | Goal in the 2nd half | 4 | 2 (50%) | 78% | too few to tell (under 30) |
 | Home team to score | 3 | 1 (33%) | 76% | too few to tell (under 30) |
 | Over 1.5 goals | 3 | 2 (67%) | 79% | too few to tell (under 30) |
+| Away team under 2.5 goals | 2 | 2 (100%) | 80% | too few to tell (under 30) |
 | Home team under 2.5 goals | 2 | 1 (50%) | 79% | too few to tell (under 30) |
 | Away team to score | 1 | 0 (0%) | 77% | too few to tell (under 30) |
-| Away team under 2.5 goals | 1 | 1 (100%) | 80% | too few to tell (under 30) |
+| Away team under 1.5 goals | 1 | 1 (100%) | 76% | too few to tell (under 30) |
 | Home team over 1.5 goals | 1 | 0 (0%) | 78% | too few to tell (under 30) |
 | Over 1.5 2nd-half goals | 1 | 1 (100%) | 79% | too few to tell (under 30) |
 | Under 3.5 goals | 1 | 1 (100%) | 78% | too few to tell (under 30) |
@@ -71,13 +74,11 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | 2026-12-13 | Hoffenheim v Bayern Munich | 18% / 19% / 63% | Over 2.5 goals 76% |
 | 2026-12-13 | Inter v Torino | 77% / 14% / 10% | Goal in the 1st half 79% |
 | 2026-12-13 | La Coruna v Ath Bilbao | 30% / 26% / 43% | Goal in the 2nd half 76% |
-| 2026-12-13 | Lazio v Roma | 32% / 24% / 44% | Roma under 2.5 goals 80% |
 | 2026-12-13 | Lorient v Lille | 36% / 28% / 37% | Under 1.5 1st-half goals 74% |
 | 2026-12-13 | Lyon v Marseille | 44% / 22% / 34% | Marseille to score 76% |
 | 2026-12-13 | Mainz v Freiburg | 41% / 26% / 33% | Mainz under 2.5 goals 76% |
 | 2026-12-13 | Moreirense v Famalicao | 32% / 27% / 41% | Under 3.5 goals 78% |
 | 2026-12-13 | Napoli v Milan | 43% / 26% / 31% | Goal in the 2nd half 75% |
-| 2026-12-13 | PSV Eindhoven v Telstar | 86% / 9% / 5% | Telstar under 1.5 goals 76% |
 | 2026-12-13 | Parma v Fiorentina | 29% / 26% / 45% | Under 3.5 goals 76% |
 | 2026-12-13 | Porto v Estrela | 81% / 13% / 6% | Goal in the 1st half 75% |
 | 2026-12-13 | Real Madrid v Osasuna | 79% / 14% / 7% | Real Madrid to win 79% |

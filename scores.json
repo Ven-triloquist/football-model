@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T10:37+00:00",
+ "updated": "2026-12-13T13:37+00:00",
  "schedule": {
   "runs_per_day": 5,
   "slots_utc": [
@@ -12,10 +12,32 @@
  },
  "scores": [
   {
-   "league": "premier_league",
+   "league": "eredivisie",
    "date": "2026-12-12",
-   "home": "Fulham",
-   "away": "Brentford",
+   "home": "Utrecht",
+   "away": "For Sittard",
+   "fthg": 1,
+   "ftag": 0,
+   "hthg": 1,
+   "htag": 0,
+   "src": "football-data.org"
+  },
+  {
+   "league": "eredivisie",
+   "date": "2026-12-12",
+   "home": "Heerenveen",
+   "away": "Go Ahead Eagles",
+   "fthg": 3,
+   "ftag": 0,
+   "hthg": 0,
+   "htag": 0,
+   "src": "football-data.org"
+  },
+  {
+   "league": "eredivisie",
+   "date": "2026-12-12",
+   "home": "Zwolle",
+   "away": "Excelsior",
    "fthg": 0,
    "ftag": 2,
    "hthg": 0,
@@ -23,36 +45,14 @@
    "src": "football-data.org"
   },
   {
-   "league": "premier_league",
-   "date": "2026-12-12",
-   "home": "Ipswich",
-   "away": "Newcastle",
-   "fthg": 0,
-   "ftag": 3,
-   "hthg": 0,
-   "htag": 3,
-   "src": "football-data.org"
-  },
-  {
-   "league": "premier_league",
-   "date": "2026-12-12",
-   "home": "Liverpool",
-   "away": "Leeds",
-   "fthg": 0,
-   "ftag": 0,
-   "hthg": 0,
+   "league": "eredivisie",
+   "date": "2026-12-13",
+   "home": "PSV Eindhoven",
+   "away": "Telstar",
+   "fthg": 4,
+   "ftag": 1,
+   "hthg": 2,
    "htag": 0,
-   "src": "football-data.org"
-  },
-  {
-   "league": "premier_league",
-   "date": "2026-12-12",
-   "home": "Man City",
-   "away": "Chelsea",
-   "fthg": 3,
-   "ftag": 3,
-   "hthg": 0,
-   "htag": 1,
    "src": "football-data.org"
   },
   {
@@ -217,6 +217,17 @@
    "fthg": 2,
    "ftag": 1,
    "hthg": 0,
+   "htag": 1,
+   "src": "football-data.org"
+  },
+  {
+   "league": "serie_a",
+   "date": "2026-12-13",
+   "home": "Lazio",
+   "away": "Roma",
+   "fthg": 2,
+   "ftag": 1,
+   "hthg": 1,
    "htag": 1,
    "src": "football-data.org"
   },
