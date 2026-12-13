@@ -158,6 +158,10 @@ Local desktop run without building: `pip install flet==1.1.4 && flet run app/src
 * Per league, a 45-setting grid (time decay × xG weight × draw treatment) is scored on validation.
   Selection rule, fixed before any results: lowest validation RPS; among settings within 0.0005 RPS
   of the best, the lowest O/U 2.5 log-loss.
+* **One exception since 0.10.0:** the decay of the Premier League, Eredivisie and Bundesliga was made one
+  grid step faster, decided on the test seasons 2020/21–2021/22 and checked on 2022/23–2026/27 (+0.0003 RPS,
+  z 4.5, better in all five seasons). For those three leagues the first two test seasons are therefore no
+  longer untouched; 2022/23 onward still is. Details and the tests that failed: [`reports/decay.md`](reports/decay.md).
 * Bets are placed at **Bet365 pre-match** prices and compared with the sharpest available
   **closing** price (Pinnacle until Oct 2025, then Betfair exchange, then market average).
 * Calibrators for season S are trained only on out-of-sample predictions from seasons < S.
