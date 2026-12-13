@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T13:37+00:00",
+ "updated": "2026-12-13T17:37+00:00",
  "schedule": {
   "runs_per_day": 5,
   "slots_utc": [
@@ -56,6 +56,105 @@
    "src": "football-data.org"
   },
   {
+   "league": "eredivisie",
+   "date": "2026-12-13",
+   "home": "Groningen",
+   "away": "Feyenoord",
+   "fthg": 6,
+   "ftag": 5,
+   "hthg": 3,
+   "htag": 2,
+   "src": "football-data.org"
+  },
+  {
+   "league": "eredivisie",
+   "date": "2026-12-13",
+   "home": "Willem II",
+   "away": "Den Haag",
+   "fthg": 0,
+   "ftag": 0,
+   "hthg": 0,
+   "htag": 0,
+   "src": "football-data.org"
+  },
+  {
+   "league": "premier_league",
+   "date": "2026-12-12",
+   "home": "Fulham",
+   "away": "Brentford",
+   "fthg": 0,
+   "ftag": 2,
+   "hthg": 0,
+   "htag": 2,
+   "src": "football-data.org"
+  },
+  {
+   "league": "premier_league",
+   "date": "2026-12-12",
+   "home": "Ipswich",
+   "away": "Newcastle",
+   "fthg": 0,
+   "ftag": 3,
+   "hthg": 0,
+   "htag": 3,
+   "src": "football-data.org"
+  },
+  {
+   "league": "premier_league",
+   "date": "2026-12-12",
+   "home": "Liverpool",
+   "away": "Leeds",
+   "fthg": 0,
+   "ftag": 0,
+   "hthg": 0,
+   "htag": 0,
+   "src": "football-data.org"
+  },
+  {
+   "league": "premier_league",
+   "date": "2026-12-12",
+   "home": "Man City",
+   "away": "Chelsea",
+   "fthg": 3,
+   "ftag": 3,
+   "hthg": 0,
+   "htag": 1,
+   "src": "football-data.org"
+  },
+  {
+   "league": "premier_league",
+   "date": "2026-12-13",
+   "home": "Arsenal",
+   "away": "Bournemouth",
+   "fthg": 4,
+   "ftag": 1,
+   "hthg": 1,
+   "htag": 1,
+   "src": "football-data.org"
+  },
+  {
+   "league": "premier_league",
+   "date": "2026-12-13",
+   "home": "Brighton",
+   "away": "Everton",
+   "fthg": 2,
+   "ftag": 1,
+   "hthg": 1,
+   "htag": 0,
+   "src": "football-data.org"
+  },
+  {
+   "league": "premier_league",
+   "date": "2026-12-13",
+   "home": "Sunderland",
+   "away": "Nott'm Forest",
+   "fthg": 2,
+   "ftag": 2,
+   "hthg": 1,
+   "htag": 1,
+   "src": "football-data.org"
+  },
+  {
    "league": "la_liga",
    "date": "2026-12-11",
    "home": "Elche",
@@ -108,6 +207,28 @@
    "ftag": 1,
    "hthg": 0,
    "htag": 1,
+   "src": "football-data.org"
+  },
+  {
+   "league": "la_liga",
+   "date": "2026-12-13",
+   "home": "Ath Madrid",
+   "away": "Valencia",
+   "fthg": 2,
+   "ftag": 2,
+   "hthg": 2,
+   "htag": 2,
+   "src": "football-data.org"
+  },
+  {
+   "league": "la_liga",
+   "date": "2026-12-13",
+   "home": "La Coruna",
+   "away": "Ath Bilbao",
+   "fthg": 1,
+   "ftag": 1,
+   "hthg": 1,
+   "htag": 0,
    "src": "football-data.org"
   },
   {
@@ -232,6 +353,17 @@
    "src": "football-data.org"
   },
   {
+   "league": "serie_a",
+   "date": "2026-12-13",
+   "home": "Inter",
+   "away": "Torino",
+   "fthg": 3,
+   "ftag": 3,
+   "hthg": 1,
+   "htag": 2,
+   "src": "football-data.org"
+  },
+  {
    "league": "ligue_1",
    "date": "2026-12-11",
    "home": "Auxerre",
@@ -295,6 +427,17 @@
    "ftag": 2,
    "hthg": 0,
    "htag": 1,
+   "src": "football-data.org"
+  },
+  {
+   "league": "ligue_1",
+   "date": "2026-12-13",
+   "home": "Lorient",
+   "away": "Lille",
+   "fthg": 2,
+   "ftag": 0,
+   "hthg": 0,
+   "htag": 0,
    "src": "football-data.org"
   },
   {
