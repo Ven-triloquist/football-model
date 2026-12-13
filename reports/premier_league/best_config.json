@@ -1,5 +1,5 @@
 {
-  "xi": 0.0005,
+  "xi": 0.001,
   "xg_weight": 0.4,
   "draw": "rho",
   "promoted_att": -0.2566,
@@ -16,5 +16,7 @@
   "stretch_mode": "supremacy",
   "stretch_rule": "see reports/stretch.md",
   "draw_boost": 0.0,
-  "draw_boost_rule": "see reports/draw.md"
+  "draw_boost_rule": "see reports/draw.md",
+  "xi_tuned": 0.0005,
+  "xi_rule": "faster decay since 0.10.0: see reports/decay.md"
 }
