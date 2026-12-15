@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T21:37+00:00",
+ "updated": "2026-12-15T05:37+00:00",
  "schedule": {
   "runs_per_day": 5,
   "slots_utc": [
@@ -189,17 +189,6 @@
   },
   {
    "league": "la_liga",
-   "date": "2026-12-11",
-   "home": "Elche",
-   "away": "Sevilla",
-   "fthg": 0,
-   "ftag": 0,
-   "hthg": 0,
-   "htag": 0,
-   "src": "football-data.org"
-  },
-  {
-   "league": "la_liga",
    "date": "2026-12-12",
    "home": "Levante",
    "away": "Alaves",
@@ -284,17 +273,6 @@
    "ftag": 0,
    "hthg": 1,
    "htag": 0,
-   "src": "football-data.org"
-  },
-  {
-   "league": "bundesliga",
-   "date": "2026-12-11",
-   "home": "Hamburg",
-   "away": "Schalke 04",
-   "fthg": 1,
-   "ftag": 3,
-   "hthg": 0,
-   "htag": 3,
    "src": "football-data.org"
   },
   {
@@ -387,17 +365,6 @@
   },
   {
    "league": "serie_a",
-   "date": "2026-12-11",
-   "home": "Udinese",
-   "away": "Frosinone",
-   "fthg": 2,
-   "ftag": 3,
-   "hthg": 1,
-   "htag": 2,
-   "src": "football-data.org"
-  },
-  {
-   "league": "serie_a",
    "date": "2026-12-12",
    "home": "Cagliari",
    "away": "Venezia",
@@ -467,17 +434,6 @@
    "date": "2026-12-13",
    "home": "Napoli",
    "away": "Milan",
-   "fthg": 1,
-   "ftag": 1,
-   "hthg": 0,
-   "htag": 0,
-   "src": "football-data.org"
-  },
-  {
-   "league": "ligue_1",
-   "date": "2026-12-11",
-   "home": "Auxerre",
-   "away": "Toulouse",
    "fthg": 1,
    "ftag": 1,
    "hthg": 0,
@@ -570,17 +526,6 @@
    "ftag": 2,
    "hthg": 1,
    "htag": 2,
-   "src": "football-data.org"
-  },
-  {
-   "league": "primeira_liga",
-   "date": "2026-12-11",
-   "home": "Academico Viseu",
-   "away": "Arouca",
-   "fthg": 1,
-   "ftag": 1,
-   "hthg": 0,
-   "htag": 1,
    "src": "football-data.org"
   },
   {

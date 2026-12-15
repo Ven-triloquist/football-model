@@ -26,7 +26,7 @@
   "ftag": 0,
   "hthg": 1,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "eredivisie|2026-12-12|Heerenveen|Go Ahead Eagles": {
   "league": "eredivisie",
@@ -55,7 +55,7 @@
   "ftag": 0,
   "hthg": 0,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "eredivisie|2026-12-12|Zwolle|Excelsior": {
   "league": "eredivisie",
@@ -84,7 +84,7 @@
   "ftag": 2,
   "hthg": 0,
   "htag": 2,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "eredivisie|2026-12-13|PSV Eindhoven|Telstar": {
   "league": "eredivisie",
@@ -113,7 +113,7 @@
   "ftag": 1,
   "hthg": 2,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "eredivisie|2026-12-13|Groningen|Feyenoord": {
   "league": "eredivisie",
@@ -142,7 +142,7 @@
   "ftag": 5,
   "hthg": 3,
   "htag": 2,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "eredivisie|2026-12-13|Willem II|Den Haag": {
   "league": "eredivisie",
@@ -171,7 +171,7 @@
   "ftag": 0,
   "hthg": 0,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "eredivisie|2026-12-13|AZ Alkmaar|Nijmegen": {
   "league": "eredivisie",
@@ -185,8 +185,8 @@
   "pick": "Goal in the 1st half",
   "p": 0.7641,
   "odds": null,
-  "hit": null,
-  "score": null,
+  "hit": true,
+  "score": "0-1 (HT 0-1)",
   "pH": 0.4624,
   "pD": 0.2352,
   "pA": 0.3024,
@@ -195,7 +195,12 @@
   "oD": 4.5,
   "oA": 4.75,
   "oO": 1.36,
-  "oU": 3.1
+  "oU": 3.1,
+  "fthg": 0,
+  "ftag": 1,
+  "hthg": 0,
+  "htag": 1,
+  "src": "football-data.co.uk"
  },
  "eredivisie|2026-12-13|Ajax|Cambuur": {
   "league": "eredivisie",
@@ -224,7 +229,7 @@
   "ftag": 1,
   "hthg": 1,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "premier_league|2026-12-12|Fulham|Brentford": {
   "league": "premier_league",
@@ -253,7 +258,7 @@
   "ftag": 2,
   "hthg": 0,
   "htag": 2,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "premier_league|2026-12-12|Ipswich|Newcastle": {
   "league": "premier_league",
@@ -282,7 +287,7 @@
   "ftag": 3,
   "hthg": 0,
   "htag": 3,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "premier_league|2026-12-12|Liverpool|Leeds": {
   "league": "premier_league",
@@ -311,7 +316,7 @@
   "ftag": 0,
   "hthg": 0,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "premier_league|2026-12-12|Man City|Chelsea": {
   "league": "premier_league",
@@ -340,7 +345,7 @@
   "ftag": 3,
   "hthg": 0,
   "htag": 1,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "premier_league|2026-12-13|Arsenal|Bournemouth": {
   "league": "premier_league",
@@ -369,7 +374,7 @@
   "ftag": 1,
   "hthg": 1,
   "htag": 1,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "premier_league|2026-12-13|Brighton|Everton": {
   "league": "premier_league",
@@ -398,7 +403,7 @@
   "ftag": 1,
   "hthg": 1,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "premier_league|2026-12-13|Sunderland|Nott'm Forest": {
   "league": "premier_league",
@@ -427,7 +432,7 @@
   "ftag": 2,
   "hthg": 1,
   "htag": 1,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "premier_league|2026-12-13|Coventry|Aston Villa": {
   "league": "premier_league",
@@ -456,7 +461,7 @@
   "ftag": 6,
   "hthg": 0,
   "htag": 2,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "premier_league|2026-12-13|Crystal Palace|Man United": {
   "league": "premier_league",
@@ -485,7 +490,7 @@
   "ftag": 1,
   "hthg": 1,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "premier_league|2026-12-14|Hull|Tottenham": {
   "league": "premier_league",
@@ -499,8 +504,8 @@
   "pick": "Goal in the 2nd half",
   "p": 0.7539,
   "odds": null,
-  "hit": null,
-  "score": null,
+  "hit": false,
+  "score": "2-0 (HT 2-0)",
   "pH": 0.3796,
   "pD": 0.2825,
   "pA": 0.3379,
@@ -509,7 +514,12 @@
   "oD": 3.7,
   "oA": 1.73,
   "oO": 1.91,
-  "oU": 1.91
+  "oU": 1.91,
+  "fthg": 2,
+  "ftag": 0,
+  "hthg": 2,
+  "htag": 0,
+  "src": "football-data.co.uk"
  },
  "la_liga|2026-12-12|Levante|Alaves": {
   "league": "la_liga",
@@ -538,7 +548,7 @@
   "ftag": 3,
   "hthg": 2,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "la_liga|2026-12-12|Villarreal|Vallecano": {
   "league": "la_liga",
@@ -567,7 +577,7 @@
   "ftag": 0,
   "hthg": 1,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "la_liga|2026-12-12|Malaga|Barcelona": {
   "league": "la_liga",
@@ -596,7 +606,7 @@
   "ftag": 6,
   "hthg": 0,
   "htag": 3,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "la_liga|2026-12-12|Betis|Santander": {
   "league": "la_liga",
@@ -625,7 +635,7 @@
   "ftag": 1,
   "hthg": 0,
   "htag": 1,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "la_liga|2026-12-13|Ath Madrid|Valencia": {
   "league": "la_liga",
@@ -654,7 +664,7 @@
   "ftag": 2,
   "hthg": 2,
   "htag": 2,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "la_liga|2026-12-13|La Coruna|Ath Bilbao": {
   "league": "la_liga",
@@ -683,7 +693,7 @@
   "ftag": 1,
   "hthg": 1,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "la_liga|2026-12-13|Sociedad|Getafe": {
   "league": "la_liga",
@@ -712,7 +722,7 @@
   "ftag": 0,
   "hthg": 1,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "la_liga|2026-12-13|Real Madrid|Osasuna": {
   "league": "la_liga",
@@ -741,7 +751,7 @@
   "ftag": 0,
   "hthg": 1,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "la_liga|2026-12-14|Espanol|Celta": {
   "league": "la_liga",
@@ -755,8 +765,8 @@
   "pick": "Under 3.5 goals",
   "p": 0.7996,
   "odds": null,
-  "hit": null,
-  "score": null,
+  "hit": true,
+  "score": "1-1 (HT 1-0)",
   "pH": 0.3715,
   "pD": 0.2891,
   "pA": 0.3394,
@@ -765,7 +775,12 @@
   "oD": 3.2,
   "oA": 2.8,
   "oO": 2.1,
-  "oU": 1.73
+  "oU": 1.73,
+  "fthg": 1,
+  "ftag": 1,
+  "hthg": 1,
+  "htag": 0,
+  "src": "football-data.co.uk"
  },
  "bundesliga|2026-12-12|Dortmund|Augsburg": {
   "league": "bundesliga",
@@ -780,7 +795,7 @@
   "p": 0.7636,
   "odds": null,
   "hit": true,
-  "score": "5-2 (HT 4-0)",
+  "score": "4-2 (HT 4-0)",
   "pH": 0.5798,
   "pD": 0.2314,
   "pA": 0.1888,
@@ -790,11 +805,11 @@
   "oA": 5.25,
   "oO": 1.4,
   "oU": 3.0,
-  "fthg": 5,
+  "fthg": 4,
   "ftag": 2,
   "hthg": 4,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "bundesliga|2026-12-12|FC Koln|RB Leipzig": {
   "league": "bundesliga",
@@ -823,7 +838,7 @@
   "ftag": 1,
   "hthg": 3,
   "htag": 1,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "bundesliga|2026-12-12|Paderborn|Elversberg": {
   "league": "bundesliga",
@@ -852,7 +867,7 @@
   "ftag": 4,
   "hthg": 0,
   "htag": 2,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "bundesliga|2026-12-12|Stuttgart|Union Berlin": {
   "league": "bundesliga",
@@ -881,7 +896,7 @@
   "ftag": 1,
   "hthg": 1,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "bundesliga|2026-12-12|M'gladbach|Ein Frankfurt": {
   "league": "bundesliga",
@@ -910,7 +925,7 @@
   "ftag": 2,
   "hthg": 1,
   "htag": 1,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "bundesliga|2026-12-13|Mainz|Freiburg": {
   "league": "bundesliga",
@@ -939,7 +954,7 @@
   "ftag": 4,
   "hthg": 1,
   "htag": 2,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "bundesliga|2026-12-13|Hoffenheim|Bayern Munich": {
   "league": "bundesliga",
@@ -968,7 +983,7 @@
   "ftag": 1,
   "hthg": 1,
   "htag": 1,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "bundesliga|2026-12-13|Werder Bremen|Leverkusen": {
   "league": "bundesliga",
@@ -997,7 +1012,7 @@
   "ftag": 3,
   "hthg": 0,
   "htag": 1,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "serie_a|2026-12-12|Cagliari|Venezia": {
   "league": "serie_a",
@@ -1026,7 +1041,7 @@
   "ftag": 0,
   "hthg": 0,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "serie_a|2026-12-12|Lecce|Sassuolo": {
   "league": "serie_a",
@@ -1055,7 +1070,7 @@
   "ftag": 1,
   "hthg": 0,
   "htag": 1,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "serie_a|2026-12-12|Como|Bologna": {
   "league": "serie_a",
@@ -1084,7 +1099,7 @@
   "ftag": 1,
   "hthg": 0,
   "htag": 1,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "serie_a|2026-12-13|Lazio|Roma": {
   "league": "serie_a",
@@ -1113,7 +1128,7 @@
   "ftag": 1,
   "hthg": 1,
   "htag": 1,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "serie_a|2026-12-13|Inter|Torino": {
   "league": "serie_a",
@@ -1142,7 +1157,7 @@
   "ftag": 3,
   "hthg": 1,
   "htag": 2,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "serie_a|2026-12-13|Parma|Fiorentina": {
   "league": "serie_a",
@@ -1171,7 +1186,7 @@
   "ftag": 0,
   "hthg": 1,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "serie_a|2026-12-13|Napoli|Milan": {
   "league": "serie_a",
@@ -1200,7 +1215,7 @@
   "ftag": 1,
   "hthg": 0,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "serie_a|2026-12-14|Atalanta|Genoa": {
   "league": "serie_a",
@@ -1214,8 +1229,8 @@
   "pick": "Goal in the 2nd half",
   "p": 0.7896,
   "odds": null,
-  "hit": null,
-  "score": null,
+  "hit": true,
+  "score": "3-0 (HT 1-0)",
   "pH": 0.5572,
   "pD": 0.2266,
   "pA": 0.2162,
@@ -1224,7 +1239,12 @@
   "oD": 3.9,
   "oA": 4.5,
   "oO": 1.67,
-  "oU": 2.2
+  "oU": 2.2,
+  "fthg": 3,
+  "ftag": 0,
+  "hthg": 1,
+  "htag": 0,
+  "src": "football-data.co.uk"
  },
  "serie_a|2026-12-14|Juventus|Monza": {
   "league": "serie_a",
@@ -1238,8 +1258,8 @@
   "pick": "Goal in the 1st half",
   "p": 0.751,
   "odds": null,
-  "hit": null,
-  "score": null,
+  "hit": true,
+  "score": "1-2 (HT 1-0)",
   "pH": 0.7267,
   "pD": 0.1632,
   "pA": 0.11,
@@ -1248,7 +1268,12 @@
   "oD": 4.5,
   "oA": 8.0,
   "oO": 1.73,
-  "oU": 2.1
+  "oU": 2.1,
+  "fthg": 1,
+  "ftag": 2,
+  "hthg": 1,
+  "htag": 0,
+  "src": "football-data.co.uk"
  },
  "ligue_1|2026-12-12|Paris SG|Paris FC": {
   "league": "ligue_1",
@@ -1277,7 +1302,7 @@
   "ftag": 0,
   "hthg": 2,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "ligue_1|2026-12-12|Angers|Strasbourg": {
   "league": "ligue_1",
@@ -1306,7 +1331,7 @@
   "ftag": 0,
   "hthg": 1,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "ligue_1|2026-12-12|Brest|Troyes": {
   "league": "ligue_1",
@@ -1335,7 +1360,7 @@
   "ftag": 1,
   "hthg": 0,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "ligue_1|2026-12-12|Le Havre|Le Mans": {
   "league": "ligue_1",
@@ -1364,7 +1389,7 @@
   "ftag": 0,
   "hthg": 1,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "ligue_1|2026-12-12|Nice|Lens": {
   "league": "ligue_1",
@@ -1393,7 +1418,7 @@
   "ftag": 2,
   "hthg": 0,
   "htag": 1,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "ligue_1|2026-12-13|Lorient|Lille": {
   "league": "ligue_1",
@@ -1422,7 +1447,7 @@
   "ftag": 0,
   "hthg": 0,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "ligue_1|2026-12-13|Rennes|Monaco": {
   "league": "ligue_1",
@@ -1451,7 +1476,7 @@
   "ftag": 2,
   "hthg": 2,
   "htag": 1,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "ligue_1|2026-12-13|Lyon|Marseille": {
   "league": "ligue_1",
@@ -1480,7 +1505,7 @@
   "ftag": 2,
   "hthg": 1,
   "htag": 2,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "primeira_liga|2026-12-12|Estoril|Santa Clara": {
   "league": "primeira_liga",
@@ -1509,7 +1534,7 @@
   "ftag": 0,
   "hthg": 1,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "primeira_liga|2026-12-12|Maritimo|Rio Ave": {
   "league": "primeira_liga",
@@ -1538,7 +1563,7 @@
   "ftag": 2,
   "hthg": 0,
   "htag": 1,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "primeira_liga|2026-12-12|Gil Vicente|Sp Lisbon": {
   "league": "primeira_liga",
@@ -1567,7 +1592,7 @@
   "ftag": 4,
   "hthg": 0,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "primeira_liga|2026-12-13|Casa Pia|Nacional": {
   "league": "primeira_liga",
@@ -1596,7 +1621,7 @@
   "ftag": 1,
   "hthg": 0,
   "htag": 1,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "primeira_liga|2026-12-13|Moreirense|Famalicao": {
   "league": "primeira_liga",
@@ -1625,7 +1650,7 @@
   "ftag": 2,
   "hthg": 2,
   "htag": 1,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "primeira_liga|2026-12-13|Guimaraes|Alverca": {
   "league": "primeira_liga",
@@ -1654,7 +1679,7 @@
   "ftag": 1,
   "hthg": 2,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "primeira_liga|2026-12-13|Porto|Estrela": {
   "league": "primeira_liga",
@@ -1683,7 +1708,7 @@
   "ftag": 2,
   "hthg": 1,
   "htag": 1,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "primeira_liga|2026-12-14|Benfica|Sp Braga": {
   "league": "primeira_liga",
@@ -1697,8 +1722,8 @@
   "pick": "Goal in the 1st half",
   "p": 0.7549,
   "odds": null,
-  "hit": null,
-  "score": null,
+  "hit": true,
+  "score": "3-2 (HT 1-0)",
   "pH": 0.6214,
   "pD": 0.1957,
   "pA": 0.1829,
@@ -1707,6 +1732,11 @@
   "oD": 4.33,
   "oA": 7.0,
   "oO": 1.57,
-  "oU": 2.35
+  "oU": 2.35,
+  "fthg": 3,
+  "ftag": 2,
+  "hthg": 1,
+  "htag": 0,
+  "src": "football-data.co.uk"
  }
 }

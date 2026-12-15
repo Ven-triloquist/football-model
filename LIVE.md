@@ -1,16 +1,21 @@
 # Live record
 
-Updated Mon 14 Dec 21:37 UTC (18:37 Suriname) by the scheduled job, app model v0.10.0.
+Updated Tue 15 Dec 05:37 UTC (02:37 Suriname) by the scheduled job, app model v0.10.0.
 Every match is saved before kick-off and never changed after it. Results: football-data.org when available (provisional), football-data.co.uk final.
 
-* Saved: 60 matches, settled: 54
-* Picks that came true: 41 of 54 (76%); the model claimed 77%
-* Home/draw/away error (RPS, lower is better): model 0.2066, Bet365 0.2087 over 54 matches
+* Saved: 60 matches, settled: 60
+* Picks that came true: 46 of 60 (77%); the model claimed 77%
+* Home/draw/away error (RPS, lower is better): model 0.2125, Bet365 0.2194 over 60 matches
 
 ## Latest results
 
 | Date | Match | H / D / A | Pick | Score | |
 |---|---|---|---|---|---|
+| 2026-12-14 | Juventus v Monza | 73% / 16% / 11% | Goal in the 1st half 75% | 1-2 | ✅ |
+| 2026-12-14 | Hull v Tottenham | 38% / 28% / 34% | Goal in the 2nd half 75% | 2-0 | ❌ |
+| 2026-12-14 | Espanol v Celta | 37% / 29% / 34% | Under 3.5 goals 80% | 1-1 | ✅ |
+| 2026-12-14 | Benfica v Sp Braga | 62% / 20% / 18% | Goal in the 1st half 75% | 3-2 | ✅ |
+| 2026-12-14 | Atalanta v Genoa | 56% / 23% / 22% | Goal in the 2nd half 79% | 3-0 | ✅ |
 | 2026-12-13 | Willem II v Den Haag | 33% / 24% / 43% | Den Haag to score 80% | 0-0 | ❌ |
 | 2026-12-13 | Werder Bremen v Leverkusen | 31% / 24% / 44% | Werder Bremen to score 79% | 0-3 | ❌ |
 | 2026-12-13 | Sunderland v Nott'm Forest | 33% / 30% / 37% | Under 3.5 goals 77% | 2-2 | ❌ |
@@ -38,6 +43,7 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | 2026-12-13 | Ath Madrid v Valencia | 67% / 20% / 13% | Over 1.5 goals 79% | 2-2 | ✅ |
 | 2026-12-13 | Arsenal v Bournemouth | 62% / 23% / 15% | Bournemouth under 1.5 goals 80% | 4-1 | ✅ |
 | 2026-12-13 | Ajax v Cambuur | 73% / 14% / 12% | Over 2.5 goals 79% | 2-1 | ✅ |
+| 2026-12-13 | AZ Alkmaar v Nijmegen | 46% / 24% / 30% | Goal in the 1st half 76% | 0-1 | ✅ |
 | 2026-12-12 | Zwolle v Excelsior | 42% / 25% / 33% | Zwolle to score 79% | 0-2 | ❌ |
 | 2026-12-12 | Villarreal v Vallecano | 63% / 21% / 16% | Over 1.5 goals 79% | 2-0 | ✅ |
 | 2026-12-12 | Utrecht v For Sittard | 57% / 23% / 21% | Goal in the 1st half 75% | 1-0 | ✅ |
@@ -45,20 +51,14 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | 2026-12-12 | Paris SG v Paris FC | 62% / 19% / 18% | Goal in the 1st half 74% | 2-0 | ✅ |
 | 2026-12-12 | Paderborn v Elversberg | 46% / 24% / 31% | Goal in the 1st half 78% | 1-4 | ✅ |
 | 2026-12-12 | Nice v Lens | 33% / 22% / 45% | Nice to score 75% | 1-2 | ✅ |
-| 2026-12-12 | Maritimo v Rio Ave | 40% / 24% / 35% | Goal in the 2nd half 78% | 1-2 | ✅ |
-| 2026-12-12 | Man City v Chelsea | 60% / 21% / 18% | Goal in the 1st half 77% | 3-3 | ✅ |
-| 2026-12-12 | Malaga v Barcelona | 3% / 5% / 92% | Over 1.5 2nd-half goals 79% | 0-6 | ✅ |
-| 2026-12-12 | M'gladbach v Ein Frankfurt | 36% / 25% / 39% | Goal in the 1st half 80% | 2-2 | ✅ |
-| 2026-12-12 | Liverpool v Leeds | 56% / 24% / 20% | Goal in the 1st half 73% | 0-0 | ❌ |
-| 2026-12-12 | Levante v Alaves | 39% / 26% / 35% | Goal in the 2nd half 78% | 3-3 | ✅ |
 
 ## By pick type
 
 | Pick type | Picks | Came true | Claimed | |
 |---|---|---|---|---|
-| Goal in the 1st half | 15 | 14 (93%) | 77% | too few to tell (under 30) |
-| Goal in the 2nd half | 7 | 5 (71%) | 77% | too few to tell (under 30) |
-| Under 3.5 goals | 6 | 4 (67%) | 77% | too few to tell (under 30) |
+| Goal in the 1st half | 18 | 17 (94%) | 76% | too few to tell (under 30) |
+| Goal in the 2nd half | 9 | 6 (67%) | 77% | too few to tell (under 30) |
+| Under 3.5 goals | 7 | 5 (71%) | 78% | too few to tell (under 30) |
 | Home team to score | 5 | 2 (40%) | 77% | too few to tell (under 30) |
 | Away team to score | 4 | 2 (50%) | 78% | too few to tell (under 30) |
 | Over 1.5 goals | 4 | 3 (75%) | 79% | too few to tell (under 30) |
@@ -70,14 +70,3 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | Home team to win | 1 | 1 (100%) | 79% | too few to tell (under 30) |
 | Over 1.5 2nd-half goals | 1 | 1 (100%) | 79% | too few to tell (under 30) |
 | Under 1.5 1st-half goals | 1 | 1 (100%) | 74% | too few to tell (under 30) |
-
-## Saved, waiting for the result
-
-| Date | Match | H / D / A | Pick |
-|---|---|---|---|
-| 2026-12-13 | AZ Alkmaar v Nijmegen | 46% / 24% / 30% | Goal in the 1st half 76% |
-| 2026-12-14 | Atalanta v Genoa | 56% / 23% / 22% | Goal in the 2nd half 79% |
-| 2026-12-14 | Benfica v Sp Braga | 62% / 20% / 18% | Goal in the 1st half 75% |
-| 2026-12-14 | Espanol v Celta | 37% / 29% / 34% | Under 3.5 goals 80% |
-| 2026-12-14 | Hull v Tottenham | 38% / 28% / 34% | Goal in the 2nd half 75% |
-| 2026-12-14 | Juventus v Monza | 73% / 16% / 11% | Goal in the 1st half 75% |
