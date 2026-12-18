@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T17:37+00:00",
+ "updated": "2026-12-18T21:37+00:00",
  "schedule": {
   "runs_per_day": 5,
   "slots_utc": [
@@ -10,5 +10,28 @@
    "21:37"
   ]
  },
- "scores": []
+ "scores": [
+  {
+   "league": "eredivisie",
+   "date": "2026-12-18",
+   "home": "Telstar",
+   "away": "Willem II",
+   "fthg": 2,
+   "ftag": 0,
+   "hthg": 2,
+   "htag": 0,
+   "src": "football-data.org"
+  },
+  {
+   "league": "serie_a",
+   "date": "2026-12-18",
+   "home": "Frosinone",
+   "away": "Lazio",
+   "fthg": 2,
+   "ftag": 6,
+   "hthg": 0,
+   "htag": 2,
+   "src": "football-data.org"
+  }
+ ]
 }
