@@ -55,7 +55,10 @@ Look (0.8.0): a dark "matchday" theme, one colour per league and per team, the B
   full match: model vs Bet365 per outcome with the gap, the 80% band, over/under goal lines, team-to-score and
   half markets, and a correct-score heatmap (0–5 goals each). Kick-off times are converted from UK time to the device's own time zone. The last
   cards show instantly at start; downloads (in parallel) and refits run in the background, and a league is
-  only refitted when its data changed.
+  only refitted when its data changed. When a download fails the app keeps using the copy it saved before,
+  and since 0.10.1 the status line says so (*could not download any new data (using what was saved 13 Dec):
+  the reason*); before, it said *Updated* over an old fixtures list whose matches had all been played, which
+  left an empty match list with no explanation.
 * **Track record**, two sources that are never mixed:
   * *Backtest*: every test-season prediction (2020/21 onward, about 15,000 matches) bundled with the app
     (`fm/lite/backtest_record.csv.gz`, written by `python -m fm export-record`), scored with the app's own

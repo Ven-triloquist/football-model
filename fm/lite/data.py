@@ -189,8 +189,13 @@ def _download(url: str) -> bytes:
     raise last
 
 
-def fetch(url: str, path: Path, max_age_h: float = 6.0) -> bytes:
-    """Download with a disk cache. Falls back to the cached copy when offline."""
+def fetch(url: str, path: Path, max_age_h: float = 6.0, on_stale=None) -> bytes:
+    """Download with a disk cache. Falls back to the cached copy when offline.
+
+    `on_stale(error)` is called when the download failed and the older saved copy is used, so a caller
+    can say so: before 0.10.1 that fallback was silent, and a phone that could not download for days
+    showed "Updated" over a fixtures list whose matches had all been played.
+    """
     if path.exists() and (time.time() - path.stat().st_mtime) < max_age_h * 3600:
         return path.read_bytes()
     try:
@@ -199,11 +204,21 @@ def fetch(url: str, path: Path, max_age_h: float = 6.0) -> bytes:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(body)
             return body
-    except Exception:
+    except Exception as e:
         if path.exists():
+            if on_stale:
+                on_stale(e)
             return path.read_bytes()
         raise
     return path.read_bytes() if path.exists() else body
+
+
+def saved_on(path: Path) -> date | None:
+    """The day a cached file was last downloaded, or None if there is none."""
+    try:
+        return date.fromtimestamp(path.stat().st_mtime)
+    except OSError:
+        return None
 
 
 def _num(v):
@@ -305,7 +320,9 @@ def load_history(league: str, today: date, n_seasons: int = 4, cache: Path | Non
 
 def prefetch(leagues, today: date, n_seasons: int = 4, cache: Path | None = None,
              force_current: bool = False) -> dict[str, Exception]:
-    """Download every stale file for these leagues at once. Returns {league: error} for failures.
+    """Download every stale file for these leagues at once. Returns {league: error} for failures, and
+    {"fixtures": error} when the fixtures list failed. A download that failed counts even when an older
+    saved copy is used instead.
 
     `force_current` re-downloads the current season and the fixtures even when the cache is fresh.
     """
@@ -317,7 +334,8 @@ def prefetch(leagues, today: date, n_seasons: int = 4, cache: Path | None = None
             jobs.append((lg, url, path, 0.0 if force_current and i == len(files) - 1 else age))
     errors: dict[str, Exception] = {}
     with ThreadPoolExecutor(max_workers=8) as pool:
-        futures = [(lg, pool.submit(fetch, url, path, age)) for lg, url, path, age in jobs]
+        futures = [(lg, pool.submit(fetch, url, path, age, lambda e, lg=lg: errors.setdefault(lg, e)))
+                   for lg, url, path, age in jobs]
     for lg, fut in futures:
         try:
             fut.result()

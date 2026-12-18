@@ -247,3 +247,56 @@ def test_countdown_to_the_next_github_run():
     t = app.countdown(app.next_run(sch, now), now)
     assert t.startswith("Next update ~") and t.endswith("in 2h 37m")
     assert app.countdown(datetime(2026, 12, 12, 11, 9, tzinfo=timezone.utc), now).endswith("in 9 min")
+
+
+def test_prefetch_reports_a_failed_download_even_when_a_saved_copy_is_used(monkeypatch, tmp_path):
+    from datetime import date
+    from fm.lite import data
+    old = b"Div,Date\n" + b"N1,13/12/2026\n" * 30
+    (tmp_path / "fixtures.csv").write_bytes(old)
+    for lg in data.LEAGUES:
+        for _, _, path, _ in data._season_files(lg, date(2026, 12, 18), 4, tmp_path):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(old)
+
+    def offline(url):
+        raise OSError("network unreachable")
+    monkeypatch.setattr(data, "_download", offline)
+    errors = data.prefetch(data.LEAGUES, date(2026, 12, 18), cache=tmp_path, force_current=True)
+    # before 0.10.1 this was {}: the old copies were used and the app said "Updated"
+    assert set(errors) == {"fixtures", *data.LEAGUES}
+    assert "network unreachable" in str(errors["fixtures"])
+    assert (tmp_path / "fixtures.csv").read_bytes() == old        # the saved copy is still there to show
+
+
+def test_update_and_empty_messages():
+    from datetime import date, datetime
+    app = _load_app()
+    now = datetime(2026, 12, 18, 11, 3)
+    assert app.update_message(now, {}, None, False) == f"Updated 11:03 · v{app.VERSION}"
+    msg = app.update_message(now, {"fixtures": OSError("certificate verify failed")}, date(2026, 12, 13), True)
+    assert "could not download the fixtures list (using what was saved 13 Dec): certificate verify failed" in msg
+    everything = {k: OSError("timed out") for k in ["fixtures", *app.data.LEAGUES]}
+    assert "could not download any new data (using what was saved 13 Dec): timed out" in \
+        app.update_message(now, everything, date(2026, 12, 13), True)
+    assert "Eredivisie" in app.update_message(now, {"eredivisie": OSError("x")}, None, True)
+    c = _card()
+    assert app.empty_message([c], False, True).startswith("No matches for this filter. Next:")
+    assert app.empty_message([], True, True) == "Updating predictions…"
+    assert "could not be downloaded" in app.empty_message([], False, True)
+    assert app.empty_message([], False, False) == "No matches in the next 7 days."
+
+
+def test_an_offline_update_over_old_fixtures_says_so(monkeypatch, tmp_path):
+    app = _load_app()
+    monkeypatch.setenv("FM_CACHE_DIR", str(tmp_path))
+    (tmp_path / "fixtures.csv").write_text("Div,Date\n")
+    monkeypatch.setattr(app.data, "prefetch", lambda *a, **k: {"fixtures": OSError("timed out")})
+    monkeypatch.setattr(app.predict, "build_cards", lambda league, *a, **k: ([], {}))   # every saved match is past
+    monkeypatch.setattr(app.record, "fetch_shared_live", lambda *a, **k: None)
+    monkeypatch.setattr(app.record, "fetch_scores", lambda *a, **k: None)
+    page = FakePage()
+    app.main(page)
+    body, status = page.data["body"], page.data["status"]
+    assert "could not download the fixtures list" in status.value and "timed out" in status.value
+    assert "could not be downloaded" in " ".join(t for c in body.controls for t in _texts(c))
