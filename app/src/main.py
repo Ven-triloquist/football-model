@@ -77,6 +77,35 @@ def kickoff(c: "predict.Card") -> datetime:
     return k or datetime.fromisoformat(c.date)
 
 
+def update_message(now: datetime, failed: dict, fixtures_saved: date | None, saved_shown: bool) -> str:
+    """The status line after an update; it names every download that failed."""
+    msg = f"Updated {now.strftime('%H:%M')} · v{VERSION}"
+    if not failed:
+        return msg
+    names = [("the fixtures list" if k == "fixtures" else LEAGUE_NAMES.get(k, "the live record")) for k in failed]
+    if {"fixtures", *data.LEAGUES} <= set(failed):   # nothing came through: one short line, not nine names
+        names = ["any new data"]
+    if "fixtures" in failed and fixtures_saved:
+        shown = f" (using what was saved {fixtures_saved.strftime('%d %b')})"
+    else:
+        shown = " (showing saved data)" if saved_shown else ""
+    first = next(iter(failed.values()))
+    return f"{msg} · could not download {', '.join(names)}{shown}: {str(first)[:160]}"
+
+
+def empty_message(upcoming: list, updating: bool, fixtures_failed: bool) -> str:
+    """What the match list says when the chosen day has no matches."""
+    if upcoming:
+        c = upcoming[0]
+        return f"No matches for this filter. Next: {c.home} v {c.away}, {kickoff(c).strftime('%a %d %b %H:%M')}."
+    if updating:   # the saved cards may all be in the past: the download is still running
+        return "Updating predictions…"
+    if fixtures_failed:
+        return ("No upcoming matches in the saved fixtures list, and a new one could not be downloaded "
+                "(see the line above). Tap refresh to try again.")
+    return "No matches in the next 7 days."
+
+
 def initials(name: str) -> str:
     words = [w for w in name.replace("-", " ").split() if w[:1].isalpha()] or name.split()
     return (words[0][:2] if len(words) == 1 else words[0][0] + words[1][0]).upper()
@@ -754,9 +783,7 @@ def main(page: ft.Page) -> None:
             body.controls = [small("Loading matches…", size=14)]
         else:
             nxt = select_cards(cards_by_league, "week", st["league"], "time", now)
-            hint = (f" Next: {nxt[0].home} v {nxt[0].away}, {kickoff(nxt[0]).strftime('%a %d %b %H:%M')}."
-                    if nxt else "")
-            body.controls = [small("No matches for this filter." + hint, size=14)]
+            body.controls = [small(empty_message(nxt, lock.locked() or not st.get("refreshed"), st.get("fixtures_failed", False)), size=14)]
 
     # ----------------------------------------------------------- track record screen
     def rec_rows() -> list[dict]:
@@ -913,12 +940,15 @@ def main(page: ft.Page) -> None:
             page.update()
             today = date.today()
             errors = data.prefetch(data.LEAGUES, today, force_current=force)
-            failed = {}
+            # a failed download is reported even when an older saved copy stands in for it
+            failed = {k: e for k, e in errors.items() if k not in data.LEAGUES}
             for i, lg in enumerate(data.LEAGUES, 1):
                 status.value = f"Updating predictions {i}/{len(data.LEAGUES)}: {LEAGUE_NAMES[lg]}…"
                 page.update()
                 try:
                     cards_by_league[lg] = predict.build_cards(lg, today, log=False)
+                    if lg in errors:
+                        failed[lg] = errors[lg]
                 except Exception as e:
                     failed[lg] = errors.get(lg, e)
                 if st["tab"] == 0:
@@ -933,17 +963,15 @@ def main(page: ft.Page) -> None:
             except Exception:
                 pass
             load_scores()
-            msg = f"Updated {datetime.now().strftime('%H:%M')} · v{VERSION}"
-            if failed:
-                first = next(iter(failed.values()))
-                msg += (f" · could not update {', '.join(LEAGUE_NAMES.get(k, 'the live record') for k in failed)}"
-                        f"{' (showing saved data)' if any(k in cards_by_league for k in failed) else ''}: "
-                        f"{str(first)[:160]}")
-            status.value = msg
+            st["fixtures_failed"] = "fixtures" in failed
+            status.value = update_message(datetime.now(), failed,
+                                          data.saved_on(data.default_cache_dir() / "fixtures.csv"),
+                                          any(k in cards_by_league for k in failed))
         except Exception as e:
             status.value = f"Could not update: {e}"
         finally:
             busy.visible = False
+            st["refreshed"] = True   # until the first update ends, an empty list means "still updating"
             lock.release()
             render()
 
