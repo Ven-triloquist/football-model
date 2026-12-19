@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T21:37+00:00",
+ "updated": "2026-12-19T05:37+00:00",
  "schedule": {
   "runs_per_day": 5,
   "slots_utc": [
@@ -23,6 +23,17 @@
    "src": "football-data.org"
   },
   {
+   "league": "bundesliga",
+   "date": "2026-12-18",
+   "home": "Bayern Munich",
+   "away": "Werder Bremen",
+   "fthg": 2,
+   "ftag": 0,
+   "hthg": 1,
+   "htag": 0,
+   "src": "football-data.org"
+  },
+  {
    "league": "serie_a",
    "date": "2026-12-18",
    "home": "Frosinone",
@@ -31,6 +42,17 @@
    "ftag": 6,
    "hthg": 0,
    "htag": 2,
+   "src": "football-data.org"
+  },
+  {
+   "league": "serie_a",
+   "date": "2026-12-18",
+   "home": "Lecce",
+   "away": "Inter",
+   "fthg": 1,
+   "ftag": 5,
+   "hthg": 0,
+   "htag": 3,
    "src": "football-data.org"
   }
  ]

@@ -1,17 +1,19 @@
 # Live record
 
-Updated Fri 18 Dec 21:37 UTC (18:37 Suriname) by the scheduled job, app model v0.10.1.
+Updated Sat 19 Dec 05:37 UTC (02:37 Suriname) by the scheduled job, app model v0.10.1.
 Every match is saved before kick-off and never changed after it. Results: football-data.org when available (provisional), football-data.co.uk final.
 
-* Saved: 114 matches, settled: 61
-* Picks that came true: 47 of 61 (77%); the model claimed 77%
-* Home/draw/away error (RPS, lower is better): model 0.2103, Bet365 0.2175 over 61 matches
+* Saved: 114 matches, settled: 63
+* Picks that came true: 48 of 63 (76%); the model claimed 77%
+* Home/draw/away error (RPS, lower is better): model 0.2047, Bet365 0.2121 over 63 matches
 
 ## Latest results
 
 | Date | Match | H / D / A | Pick | Score | |
 |---|---|---|---|---|---|
 | 2026-12-18 | Telstar v Willem II | 63% / 21% / 16% | Willem II under 1.5 goals 75% | 2-0 | ✅ |
+| 2026-12-18 | Lecce v Inter | 10% / 15% / 74% | Goal in the 1st half 77% | 1-5 | ✅ |
+| 2026-12-18 | Bayern Munich v Werder Bremen | 79% / 13% / 8% | Over 2.5 goals 79% | 2-0 | ❌ |
 | 2026-12-14 | Juventus v Monza | 73% / 16% / 11% | Goal in the 1st half 75% | 1-2 | ✅ |
 | 2026-12-14 | Hull v Tottenham | 38% / 28% / 34% | Goal in the 2nd half 75% | 2-0 | ❌ |
 | 2026-12-14 | Espanol v Celta | 37% / 29% / 34% | Under 3.5 goals 80% | 1-1 | ✅ |
@@ -49,14 +51,12 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | 2026-12-12 | Villarreal v Vallecano | 63% / 21% / 16% | Over 1.5 goals 79% | 2-0 | ✅ |
 | 2026-12-12 | Utrecht v For Sittard | 57% / 23% / 21% | Goal in the 1st half 75% | 1-0 | ✅ |
 | 2026-12-12 | Stuttgart v Union Berlin | 65% / 20% / 15% | Goal in the 1st half 80% | 2-1 | ✅ |
-| 2026-12-12 | Paris SG v Paris FC | 62% / 19% / 18% | Goal in the 1st half 74% | 2-0 | ✅ |
-| 2026-12-12 | Paderborn v Elversberg | 46% / 24% / 31% | Goal in the 1st half 78% | 1-4 | ✅ |
 
 ## By pick type
 
 | Pick type | Picks | Came true | Claimed | |
 |---|---|---|---|---|
-| Goal in the 1st half | 18 | 17 (94%) | 76% | too few to tell (under 30) |
+| Goal in the 1st half | 19 | 18 (95%) | 76% | too few to tell (under 30) |
 | Goal in the 2nd half | 9 | 6 (67%) | 77% | too few to tell (under 30) |
 | Under 3.5 goals | 7 | 5 (71%) | 78% | too few to tell (under 30) |
 | Home team to score | 5 | 2 (40%) | 77% | too few to tell (under 30) |
@@ -64,8 +64,8 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | Over 1.5 goals | 4 | 3 (75%) | 79% | too few to tell (under 30) |
 | Away team under 1.5 goals | 3 | 3 (100%) | 77% | too few to tell (under 30) |
 | Home team under 2.5 goals | 3 | 2 (67%) | 78% | too few to tell (under 30) |
+| Over 2.5 goals | 3 | 2 (67%) | 78% | too few to tell (under 30) |
 | Away team under 2.5 goals | 2 | 2 (100%) | 80% | too few to tell (under 30) |
-| Over 2.5 goals | 2 | 2 (100%) | 77% | too few to tell (under 30) |
 | Home team over 1.5 goals | 1 | 0 (0%) | 78% | too few to tell (under 30) |
 | Home team to win | 1 | 1 (100%) | 79% | too few to tell (under 30) |
 | Over 1.5 2nd-half goals | 1 | 1 (100%) | 79% | too few to tell (under 30) |
@@ -75,8 +75,6 @@ Every match is saved before kick-off and never changed after it. Results: footba
 
 | Date | Match | H / D / A | Pick |
 |---|---|---|---|
-| 2026-12-18 | Bayern Munich v Werder Bremen | 79% / 13% / 8% | Over 2.5 goals 79% |
-| 2026-12-18 | Lecce v Inter | 10% / 15% / 74% | Goal in the 1st half 77% |
 | 2026-12-19 | Alverca v Gil Vicente | 37% / 27% / 37% | Under 3.5 goals 78% |
 | 2026-12-19 | Arouca v Casa Pia | 52% / 24% / 24% | Goal in the 2nd half 77% |
 | 2026-12-19 | Augsburg v Paderborn | 55% / 22% / 23% | Goal in the 1st half 79% |
