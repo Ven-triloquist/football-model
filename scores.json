@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20T10:37+00:00",
+ "updated": "2026-12-20T13:37+00:00",
  "schedule": {
   "runs_per_day": 5,
   "slots_utc": [
@@ -276,25 +276,14 @@
    "src": "football-data.org"
   },
   {
-   "league": "primeira_liga",
-   "date": "2026-12-19",
-   "home": "Alverca",
-   "away": "Gil Vicente",
-   "fthg": 0,
-   "ftag": 1,
-   "hthg": 0,
-   "htag": 0,
-   "src": "football-data.org"
-  },
-  {
-   "league": "primeira_liga",
-   "date": "2026-12-19",
-   "home": "Arouca",
-   "away": "Casa Pia",
+   "league": "serie_a",
+   "date": "2026-12-20",
+   "home": "Fiorentina",
+   "away": "Bologna",
    "fthg": 1,
-   "ftag": 1,
+   "ftag": 3,
    "hthg": 1,
-   "htag": 1,
+   "htag": 0,
    "src": "football-data.org"
   }
  ]
