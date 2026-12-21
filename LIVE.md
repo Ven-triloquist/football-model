@@ -1,16 +1,17 @@
 # Live record
 
-Updated Mon 21 Dec 17:37 UTC (14:37 Suriname) by the scheduled job, app model v0.10.1.
+Updated Mon 21 Dec 21:37 UTC (18:37 Suriname) by the scheduled job, app model v0.10.1.
 Every match is saved before kick-off and never changed after it. Results: football-data.org when available (provisional), football-data.co.uk final.
 
-* Saved: 114 matches, settled: 109
-* Picks that came true: 87 of 109 (80%); the model claimed 77%
-* Home/draw/away error (RPS, lower is better): model 0.1944, Bet365 0.1965 over 109 matches
+* Saved: 114 matches, settled: 110
+* Picks that came true: 88 of 110 (80%); the model claimed 77%
+* Home/draw/away error (RPS, lower is better): model 0.1929, Bet365 0.1949 over 110 matches
 
 ## Latest results
 
 | Date | Match | H / D / A | Pick | Score | |
 |---|---|---|---|---|---|
+| 2026-12-21 | Rio Ave v Benfica | 8% / 13% / 79% | Goal in the 1st half 79% | 2-5 | ✅ |
 | 2026-12-20 | Venezia v Monza | 39% / 24% / 36% | Goal in the 2nd half 78% | 1-2 | ✅ |
 | 2026-12-20 | Vallecano v Malaga | 68% / 20% / 12% | Over 1.5 goals 78% | 3-2 | ✅ |
 | 2026-12-20 | Union Berlin v Hoffenheim | 28% / 25% / 47% | Goal in the 1st half 75% | 1-5 | ✅ |
@@ -50,13 +51,12 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | 2026-12-19 | Leeds v Fulham | 44% / 29% / 27% | Under 3.5 goals 76% | 3-0 | ✅ |
 | 2026-12-19 | For Sittard v Sparta Rotterdam | 45% / 26% / 29% | For Sittard to score 79% | 1-2 | ✅ |
 | 2026-12-19 | Excelsior v AZ Alkmaar | 24% / 23% / 53% | Goal in the 1st half 74% | 1-3 | ✅ |
-| 2026-12-19 | Elversberg v Hamburg | 49% / 23% / 28% | Hamburg under 2.5 goals 80% | 1-1 | ✅ |
 
 ## By pick type
 
 | Pick type | Picks | Came true | Claimed | |
 |---|---|---|---|---|
-| Goal in the 1st half | 28 | 26 (93%) | 77% | too few to tell (under 30) |
+| Goal in the 1st half | 29 | 27 (93%) | 77% | too few to tell (under 30) |
 | Goal in the 2nd half | 17 | 13 (76%) | 77% | too few to tell (under 30) |
 | Under 3.5 goals | 12 | 10 (83%) | 77% | too few to tell (under 30) |
 | Away team to score | 10 | 7 (70%) | 78% | too few to tell (under 30) |
@@ -80,4 +80,3 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | 2026-12-21 | Ath Bilbao v Betis | 42% / 27% / 31% | Goal in the 2nd half 78% |
 | 2026-12-21 | Chelsea v Aston Villa | 47% / 24% / 29% | Goal in the 1st half 77% |
 | 2026-12-21 | Famalicao v Porto | 18% / 23% / 59% | Goal in the 2nd half 76% |
-| 2026-12-21 | Rio Ave v Benfica | 8% / 13% / 79% | Goal in the 1st half 79% |
