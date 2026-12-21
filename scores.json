@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20T21:37+00:00",
+ "updated": "2026-12-21T05:37+00:00",
  "schedule": {
   "runs_per_day": 5,
   "slots_utc": [
@@ -287,6 +287,17 @@
    "src": "football-data.org"
   },
   {
+   "league": "la_liga",
+   "date": "2026-12-20",
+   "home": "La Coruna",
+   "away": "Real Madrid",
+   "fthg": 0,
+   "ftag": 3,
+   "hthg": 0,
+   "htag": 1,
+   "src": "football-data.org"
+  },
+  {
    "league": "bundesliga",
    "date": "2026-12-18",
    "home": "Bayern Munich",
@@ -485,6 +496,17 @@
    "src": "football-data.org"
   },
   {
+   "league": "serie_a",
+   "date": "2026-12-20",
+   "home": "Atalanta",
+   "away": "Napoli",
+   "fthg": 2,
+   "ftag": 2,
+   "hthg": 1,
+   "htag": 2,
+   "src": "football-data.org"
+  },
+  {
    "league": "primeira_liga",
    "date": "2026-12-19",
    "home": "Alverca",
@@ -526,6 +548,17 @@
    "ftag": 1,
    "hthg": 0,
    "htag": 1,
+   "src": "football-data.org"
+  },
+  {
+   "league": "primeira_liga",
+   "date": "2026-12-20",
+   "home": "Santa Clara",
+   "away": "Guimaraes",
+   "fthg": 1,
+   "ftag": 1,
+   "hthg": 0,
+   "htag": 0,
    "src": "football-data.org"
   }
  ]
