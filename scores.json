@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T21:37+00:00",
+ "updated": "2026-12-22T05:37+00:00",
  "schedule": {
   "runs_per_day": 5,
   "slots_utc": [
@@ -11,17 +11,6 @@
   ]
  },
  "scores": [
-  {
-   "league": "eredivisie",
-   "date": "2026-12-18",
-   "home": "Telstar",
-   "away": "Willem II",
-   "fthg": 2,
-   "ftag": 0,
-   "hthg": 2,
-   "htag": 0,
-   "src": "football-data.org"
-  },
   {
    "league": "eredivisie",
    "date": "2026-12-19",
@@ -199,6 +188,17 @@
    "src": "football-data.org"
   },
   {
+   "league": "premier_league",
+   "date": "2026-12-21",
+   "home": "Chelsea",
+   "away": "Aston Villa",
+   "fthg": 0,
+   "ftag": 2,
+   "hthg": 0,
+   "htag": 2,
+   "src": "football-data.org"
+  },
+  {
    "league": "la_liga",
    "date": "2026-12-19",
    "home": "Sevilla",
@@ -298,14 +298,14 @@
    "src": "football-data.org"
   },
   {
-   "league": "bundesliga",
-   "date": "2026-12-18",
-   "home": "Bayern Munich",
-   "away": "Werder Bremen",
+   "league": "la_liga",
+   "date": "2026-12-21",
+   "home": "Ath Bilbao",
+   "away": "Betis",
    "fthg": 2,
-   "ftag": 0,
-   "hthg": 1,
-   "htag": 0,
+   "ftag": 1,
+   "hthg": 0,
+   "htag": 1,
    "src": "football-data.org"
   },
   {
@@ -394,28 +394,6 @@
    "ftag": 1,
    "hthg": 1,
    "htag": 0,
-   "src": "football-data.org"
-  },
-  {
-   "league": "serie_a",
-   "date": "2026-12-18",
-   "home": "Frosinone",
-   "away": "Lazio",
-   "fthg": 2,
-   "ftag": 6,
-   "hthg": 0,
-   "htag": 2,
-   "src": "football-data.org"
-  },
-  {
-   "league": "serie_a",
-   "date": "2026-12-18",
-   "home": "Lecce",
-   "away": "Inter",
-   "fthg": 1,
-   "ftag": 5,
-   "hthg": 0,
-   "htag": 3,
    "src": "football-data.org"
   },
   {
@@ -570,6 +548,17 @@
    "ftag": 5,
    "hthg": 1,
    "htag": 2,
+   "src": "football-data.org"
+  },
+  {
+   "league": "primeira_liga",
+   "date": "2026-12-21",
+   "home": "Famalicao",
+   "away": "Porto",
+   "fthg": 3,
+   "ftag": 4,
+   "hthg": 1,
+   "htag": 3,
    "src": "football-data.org"
   }
  ]
