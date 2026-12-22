@@ -1,9 +1,9 @@
 # Live record
 
-Updated Tue 22 Dec 05:37 UTC (02:37 Suriname) by the scheduled job, app model v0.10.1.
+Updated Tue 22 Dec 10:37 UTC (07:37 Suriname) by the scheduled job, app model v0.10.1.
 Every match is saved before kick-off and never changed after it. Results: football-data.org when available (provisional), football-data.co.uk final.
 
-* Saved: 114 matches, settled: 114
+* Saved: 116 matches, settled: 114
 * Picks that came true: 92 of 114 (81%); the model claimed 77%
 * Home/draw/away error (RPS, lower is better): model 0.1925, Bet365 0.1940 over 114 matches
 
@@ -71,3 +71,10 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | Home team over 1.5 goals | 2 | 1 (50%) | 76% | too few to tell (under 30) |
 | Home team to win | 1 | 1 (100%) | 79% | too few to tell (under 30) |
 | Home team under 1.5 goals | 1 | 1 (100%) | 79% | too few to tell (under 30) |
+
+## Saved, waiting for the result
+
+| Date | Match | H / D / A | Pick |
+|---|---|---|---|
+| 2026-12-22 | Sp Braga v Academico Viseu | 62% / 20% / 18% | Over 1.5 goals 79% |
+| 2026-12-22 | Sp Lisbon v Estoril | 86% / 9% / 5% | Over 2.5 goals 77% |
