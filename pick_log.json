@@ -3317,8 +3317,8 @@
   "pick": "Over 1.5 goals",
   "p": 0.793,
   "odds": null,
-  "hit": null,
-  "score": null,
+  "hit": true,
+  "score": "3-2 (HT 1-0)",
   "pH": 0.6246,
   "pD": 0.1983,
   "pA": 0.1771,
@@ -3327,7 +3327,12 @@
   "oD": 4.5,
   "oA": 6.5,
   "oO": 1.65,
-  "oU": 2.2
+  "oU": 2.2,
+  "fthg": 3,
+  "ftag": 2,
+  "hthg": 1,
+  "htag": 0,
+  "src": "football-data.org"
  },
  "primeira_liga|2026-12-22|Sp Lisbon|Estoril": {
   "league": "primeira_liga",
