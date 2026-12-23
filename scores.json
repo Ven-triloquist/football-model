@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T21:37+00:00",
+ "updated": "2026-12-23T05:37+00:00",
  "schedule": {
   "runs_per_day": 5,
   "slots_utc": [
@@ -20,6 +20,17 @@
    "ftag": 2,
    "hthg": 1,
    "htag": 0,
+   "src": "football-data.org"
+  },
+  {
+   "league": "primeira_liga",
+   "date": "2026-12-22",
+   "home": "Sp Lisbon",
+   "away": "Estoril",
+   "fthg": 3,
+   "ftag": 1,
+   "hthg": 0,
+   "htag": 1,
    "src": "football-data.org"
   }
  ]

@@ -1,16 +1,17 @@
 # Live record
 
-Updated Tue 22 Dec 21:37 UTC (18:37 Suriname) by the scheduled job, app model v0.10.1.
+Updated Wed 23 Dec 05:37 UTC (02:37 Suriname) by the scheduled job, app model v0.10.1.
 Every match is saved before kick-off and never changed after it. Results: football-data.org when available (provisional), football-data.co.uk final.
 
-* Saved: 116 matches, settled: 115
-* Picks that came true: 93 of 115 (81%); the model claimed 77%
-* Home/draw/away error (RPS, lower is better): model 0.1916, Bet365 0.1929 over 115 matches
+* Saved: 116 matches, settled: 116
+* Picks that came true: 94 of 116 (81%); the model claimed 77%
+* Home/draw/away error (RPS, lower is better): model 0.1901, Bet365 0.1915 over 116 matches
 
 ## Latest results
 
 | Date | Match | H / D / A | Pick | Score | |
 |---|---|---|---|---|---|
+| 2026-12-22 | Sp Lisbon v Estoril | 86% / 9% / 5% | Over 2.5 goals 77% | 3-1 | ✅ |
 | 2026-12-22 | Sp Braga v Academico Viseu | 62% / 20% / 18% | Over 1.5 goals 79% | 3-2 | ✅ |
 | 2026-12-21 | Rio Ave v Benfica | 8% / 13% / 79% | Goal in the 1st half 79% | 2-5 | ✅ |
 | 2026-12-21 | Famalicao v Porto | 18% / 23% / 59% | Goal in the 2nd half 76% | 3-4 | ✅ |
@@ -50,7 +51,6 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | 2026-12-19 | Osasuna v Villarreal | 25% / 24% / 51% | Over 1.5 goals 79% | 1-3 | ✅ |
 | 2026-12-19 | Milan v Como | 39% / 26% / 36% | Goal in the 2nd half 77% | 1-1 | ✅ |
 | 2026-12-19 | Man City v Hull | 64% / 22% / 14% | Hull under 1.5 goals 79% | 2-1 | ✅ |
-| 2026-12-19 | Mainz v FC Koln | 41% / 25% / 34% | FC Koln to score 79% | 2-2 | ✅ |
 
 ## By pick type
 
@@ -64,16 +64,10 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | Over 1.5 goals | 7 | 6 (86%) | 79% | too few to tell (under 30) |
 | Away team under 1.5 goals | 6 | 5 (83%) | 78% | too few to tell (under 30) |
 | Home team under 2.5 goals | 5 | 4 (80%) | 79% | too few to tell (under 30) |
+| Over 2.5 goals | 5 | 4 (80%) | 77% | too few to tell (under 30) |
 | Away team under 2.5 goals | 4 | 4 (100%) | 79% | too few to tell (under 30) |
-| Over 2.5 goals | 4 | 3 (75%) | 78% | too few to tell (under 30) |
 | Under 1.5 1st-half goals | 4 | 3 (75%) | 75% | too few to tell (under 30) |
 | Over 1.5 2nd-half goals | 3 | 1 (33%) | 77% | too few to tell (under 30) |
 | Home team over 1.5 goals | 2 | 1 (50%) | 76% | too few to tell (under 30) |
 | Home team to win | 1 | 1 (100%) | 79% | too few to tell (under 30) |
 | Home team under 1.5 goals | 1 | 1 (100%) | 79% | too few to tell (under 30) |
-
-## Saved, waiting for the result
-
-| Date | Match | H / D / A | Pick |
-|---|---|---|---|
-| 2026-12-22 | Sp Lisbon v Estoril | 86% / 9% / 5% | Over 2.5 goals 77% |
