@@ -1,9 +1,9 @@
 # Live record
 
-Updated Thu 24 Dec 13:37 UTC (10:37 Suriname) by the scheduled job, app model v0.10.1.
+Updated Thu 24 Dec 17:37 UTC (14:37 Suriname) by the scheduled job, app model v0.10.1.
 Every match is saved before kick-off and never changed after it. Results: football-data.org when available (provisional), football-data.co.uk final.
 
-* Saved: 116 matches, settled: 116
+* Saved: 130 matches, settled: 116
 * Picks that came true: 94 of 116 (81%); the model claimed 77%
 * Home/draw/away error (RPS, lower is better): model 0.1901, Bet365 0.1915 over 116 matches
 
@@ -71,3 +71,22 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | Home team over 1.5 goals | 2 | 1 (50%) | 76% | too few to tell (under 30) |
 | Home team to win | 1 | 1 (100%) | 79% | too few to tell (under 30) |
 | Home team under 1.5 goals | 1 | 1 (100%) | 79% | too few to tell (under 30) |
+
+## Saved, waiting for the result
+
+| Date | Match | H / D / A | Pick |
+|---|---|---|---|
+| 2026-12-26 | Aston Villa v Leeds | 41% / 27% / 32% | Goal in the 2nd half 78% |
+| 2026-12-26 | Everton v Sunderland | 41% / 30% / 29% | Under 3.5 goals 79% |
+| 2026-12-26 | Fulham v Brighton | 30% / 28% / 42% | Goal in the 2nd half 78% |
+| 2026-12-26 | Hull v Liverpool | 26% / 26% / 48% | Liverpool to score 79% |
+| 2026-12-26 | Ipswich v Brentford | 18% / 21% / 60% | Goal in the 1st half 76% |
+| 2026-12-26 | Newcastle v Man City | 25% / 24% / 51% | Goal in the 1st half 75% |
+| 2026-12-26 | Tottenham v Bournemouth | 37% / 26% / 37% | Tottenham to score 77% |
+| 2026-12-27 | Coventry v Chelsea | 19% / 21% / 60% | Goal in the 1st half 77% |
+| 2026-12-27 | Crystal Palace v Arsenal | 15% / 23% / 61% | Goal in the 2nd half 79% |
+| 2026-12-27 | Man United v Nott'm Forest | 44% / 25% / 30% | Man United under 2.5 goals 75% |
+| 2026-12-27 | Santa Clara v Estrela | 53% / 26% / 21% | Santa Clara to score 76% |
+| 2026-12-28 | Gil Vicente v Arouca | 45% / 26% / 29% | Under 3.5 goals 76% |
+| 2026-12-28 | Maritimo v Sp Braga | 17% / 19% / 64% | Over 1.5 goals 80% |
+| 2026-12-28 | Porto v Nacional | 78% / 15% / 8% | Porto to win 78% |
