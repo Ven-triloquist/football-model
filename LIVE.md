@@ -1,16 +1,21 @@
 # Live record
 
-Updated Sat 26 Dec 13:37 UTC (10:37 Suriname) by the scheduled job, app model v0.10.1.
+Updated Sat 26 Dec 17:37 UTC (14:37 Suriname) by the scheduled job, app model v0.10.1.
 Every match is saved before kick-off and never changed after it. Results: football-data.org when available (provisional), football-data.co.uk final.
 
-* Saved: 130 matches, settled: 116
-* Picks that came true: 94 of 116 (81%); the model claimed 77%
-* Home/draw/away error (RPS, lower is better): model 0.1901, Bet365 0.1915 over 116 matches
+* Saved: 130 matches, settled: 121
+* Picks that came true: 97 of 121 (80%); the model claimed 77%
+* Home/draw/away error (RPS, lower is better): model 0.1925, Bet365 0.1934 over 121 matches
 
 ## Latest results
 
 | Date | Match | H / D / A | Pick | Score | |
 |---|---|---|---|---|---|
+| 2026-12-26 | Tottenham v Bournemouth | 37% / 26% / 36% | Tottenham to score 77% | 1-0 | ✅ |
+| 2026-12-26 | Ipswich v Brentford | 18% / 21% / 60% | Goal in the 1st half 76% | 0-0 | ❌ |
+| 2026-12-26 | Fulham v Brighton | 30% / 28% / 42% | Goal in the 2nd half 78% | 0-4 | ✅ |
+| 2026-12-26 | Everton v Sunderland | 41% / 30% / 29% | Under 3.5 goals 79% | 0-2 | ✅ |
+| 2026-12-26 | Aston Villa v Leeds | 41% / 27% / 32% | Goal in the 2nd half 78% | 2-0 | ❌ |
 | 2026-12-22 | Sp Lisbon v Estoril | 86% / 9% / 5% | Over 2.5 goals 77% | 3-1 | ✅ |
 | 2026-12-22 | Sp Braga v Academico Viseu | 62% / 20% / 18% | Over 1.5 goals 79% | 3-2 | ✅ |
 | 2026-12-21 | Rio Ave v Benfica | 8% / 13% / 79% | Goal in the 1st half 79% | 2-5 | ✅ |
@@ -46,21 +51,16 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | 2026-12-19 | Utrecht v Heerenveen | 45% / 23% / 32% | Heerenveen to score 77% | 0-0 | ❌ |
 | 2026-12-19 | Sevilla v Santander | 60% / 20% / 21% | Goal in the 1st half 79% | 4-0 | ✅ |
 | 2026-12-19 | Sassuolo v Parma | 45% / 26% / 30% | Goal in the 2nd half 75% | 4-1 | ✅ |
-| 2026-12-19 | Roma v Juventus | 44% / 25% / 31% | Goal in the 2nd half 78% | 0-3 | ✅ |
-| 2026-12-19 | RB Leipzig v Dortmund | 47% / 24% / 29% | Goal in the 1st half 78% | 2-0 | ✅ |
-| 2026-12-19 | Osasuna v Villarreal | 25% / 24% / 51% | Over 1.5 goals 79% | 1-3 | ✅ |
-| 2026-12-19 | Milan v Como | 39% / 26% / 36% | Goal in the 2nd half 77% | 1-1 | ✅ |
-| 2026-12-19 | Man City v Hull | 64% / 22% / 14% | Hull under 1.5 goals 79% | 2-1 | ✅ |
 
 ## By pick type
 
 | Pick type | Picks | Came true | Claimed | |
 |---|---|---|---|---|
-| Goal in the 1st half | 30 | 28 (93%) | 77% | more than claimed |
-| Goal in the 2nd half | 19 | 15 (79%) | 77% | too few to tell (under 30) |
-| Under 3.5 goals | 12 | 10 (83%) | 77% | too few to tell (under 30) |
+| Goal in the 1st half | 31 | 28 (90%) | 77% | as claimed |
+| Goal in the 2nd half | 21 | 16 (76%) | 77% | too few to tell (under 30) |
+| Under 3.5 goals | 13 | 11 (85%) | 77% | too few to tell (under 30) |
 | Away team to score | 10 | 7 (70%) | 78% | too few to tell (under 30) |
-| Home team to score | 7 | 4 (57%) | 77% | too few to tell (under 30) |
+| Home team to score | 8 | 5 (62%) | 77% | too few to tell (under 30) |
 | Over 1.5 goals | 7 | 6 (86%) | 79% | too few to tell (under 30) |
 | Away team under 1.5 goals | 6 | 5 (83%) | 78% | too few to tell (under 30) |
 | Home team under 2.5 goals | 5 | 4 (80%) | 79% | too few to tell (under 30) |
@@ -76,13 +76,8 @@ Every match is saved before kick-off and never changed after it. Results: footba
 
 | Date | Match | H / D / A | Pick |
 |---|---|---|---|
-| 2026-12-26 | Aston Villa v Leeds | 41% / 27% / 32% | Goal in the 2nd half 78% |
-| 2026-12-26 | Everton v Sunderland | 41% / 30% / 29% | Under 3.5 goals 79% |
-| 2026-12-26 | Fulham v Brighton | 30% / 28% / 42% | Goal in the 2nd half 78% |
 | 2026-12-26 | Hull v Liverpool | 26% / 26% / 47% | Liverpool to score 79% |
-| 2026-12-26 | Ipswich v Brentford | 18% / 21% / 60% | Goal in the 1st half 76% |
 | 2026-12-26 | Newcastle v Man City | 25% / 24% / 51% | Goal in the 1st half 75% |
-| 2026-12-26 | Tottenham v Bournemouth | 37% / 26% / 36% | Tottenham to score 77% |
 | 2026-12-27 | Coventry v Chelsea | 19% / 21% / 60% | Goal in the 1st half 77% |
 | 2026-12-27 | Crystal Palace v Arsenal | 15% / 23% / 61% | Goal in the 2nd half 79% |
 | 2026-12-27 | Man United v Nott'm Forest | 45% / 26% / 30% | Man United under 2.5 goals 75% |
