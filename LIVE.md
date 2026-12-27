@@ -1,17 +1,18 @@
 # Live record
 
-Updated Sat 26 Dec 21:37 UTC (18:37 Suriname) by the scheduled job, app model v0.10.1.
+Updated Sun 27 Dec 05:37 UTC (02:37 Suriname) by the scheduled job, app model v0.10.1.
 Every match is saved before kick-off and never changed after it. Results: football-data.org when available (provisional), football-data.co.uk final.
 
-* Saved: 130 matches, settled: 122
-* Picks that came true: 98 of 122 (80%); the model claimed 77%
-* Home/draw/away error (RPS, lower is better): model 0.1921, Bet365 0.1935 over 122 matches
+* Saved: 130 matches, settled: 123
+* Picks that came true: 99 of 123 (80%); the model claimed 77%
+* Home/draw/away error (RPS, lower is better): model 0.1918, Bet365 0.1931 over 123 matches
 
 ## Latest results
 
 | Date | Match | H / D / A | Pick | Score | |
 |---|---|---|---|---|---|
 | 2026-12-26 | Tottenham v Bournemouth | 37% / 26% / 36% | Tottenham to score 77% | 1-0 | ✅ |
+| 2026-12-26 | Newcastle v Man City | 25% / 24% / 51% | Goal in the 1st half 75% | 1-2 | ✅ |
 | 2026-12-26 | Ipswich v Brentford | 18% / 21% / 60% | Goal in the 1st half 76% | 0-0 | ❌ |
 | 2026-12-26 | Hull v Liverpool | 26% / 26% / 47% | Liverpool to score 79% | 1-1 | ✅ |
 | 2026-12-26 | Fulham v Brighton | 30% / 28% / 42% | Goal in the 2nd half 78% | 0-4 | ✅ |
@@ -50,13 +51,12 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | 2026-12-20 | Alaves v Elche | 47% / 26% / 26% | Alaves under 2.5 goals 79% | 2-0 | ✅ |
 | 2026-12-19 | Valencia v Espanol | 42% / 30% / 28% | Under 1.5 1st-half goals 75% | 0-2 | ❌ |
 | 2026-12-19 | Utrecht v Heerenveen | 45% / 23% / 32% | Heerenveen to score 77% | 0-0 | ❌ |
-| 2026-12-19 | Sevilla v Santander | 60% / 20% / 21% | Goal in the 1st half 79% | 4-0 | ✅ |
 
 ## By pick type
 
 | Pick type | Picks | Came true | Claimed | |
 |---|---|---|---|---|
-| Goal in the 1st half | 31 | 28 (90%) | 77% | as claimed |
+| Goal in the 1st half | 32 | 29 (91%) | 77% | as claimed |
 | Goal in the 2nd half | 21 | 16 (76%) | 77% | too few to tell (under 30) |
 | Under 3.5 goals | 13 | 11 (85%) | 77% | too few to tell (under 30) |
 | Away team to score | 11 | 8 (73%) | 78% | too few to tell (under 30) |
@@ -76,7 +76,6 @@ Every match is saved before kick-off and never changed after it. Results: footba
 
 | Date | Match | H / D / A | Pick |
 |---|---|---|---|
-| 2026-12-26 | Newcastle v Man City | 25% / 24% / 51% | Goal in the 1st half 75% |
 | 2026-12-27 | Coventry v Chelsea | 19% / 21% / 60% | Goal in the 1st half 77% |
 | 2026-12-27 | Crystal Palace v Arsenal | 15% / 23% / 61% | Goal in the 2nd half 79% |
 | 2026-12-27 | Man United v Nott'm Forest | 45% / 26% / 30% | Man United under 2.5 goals 75% |
