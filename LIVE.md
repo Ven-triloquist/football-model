@@ -1,6 +1,6 @@
 # Live record
 
-Updated Sun 27 Dec 21:37 UTC (18:37 Suriname) by the scheduled job, app model v0.10.1.
+Updated Mon 28 Dec 05:37 UTC (02:37 Suriname) by the scheduled job, app model v0.10.1.
 Every match is saved before kick-off and never changed after it. Results: football-data.org when available (provisional), football-data.co.uk final.
 
 * Saved: 130 matches, settled: 125
@@ -80,4 +80,4 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | 2026-12-27 | Man United v Nott'm Forest | 45% / 26% / 30% | Man United under 2.5 goals 75% |
 | 2026-12-28 | Gil Vicente v Arouca | 45% / 26% / 29% | Under 3.5 goals 76% |
 | 2026-12-28 | Maritimo v Sp Braga | 17% / 19% / 64% | Over 1.5 goals 80% |
-| 2026-12-28 | Porto v Nacional | 78% / 15% / 8% | Porto to win 78% |
+| 2026-12-28 | Porto v Nacional | 78% / 14% / 8% | Porto to win 78% |
