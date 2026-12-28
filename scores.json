@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T17:37+00:00",
+ "updated": "2026-12-28T21:37+00:00",
  "schedule": {
   "runs_per_day": 5,
   "slots_utc": [
@@ -130,6 +130,28 @@
    "ftag": 0,
    "hthg": 1,
    "htag": 0,
+   "src": "football-data.org"
+  },
+  {
+   "league": "primeira_liga",
+   "date": "2026-12-28",
+   "home": "Maritimo",
+   "away": "Sp Braga",
+   "fthg": 0,
+   "ftag": 2,
+   "hthg": 0,
+   "htag": 0,
+   "src": "football-data.org"
+  },
+  {
+   "league": "primeira_liga",
+   "date": "2026-12-28",
+   "home": "Gil Vicente",
+   "away": "Arouca",
+   "fthg": 1,
+   "ftag": 1,
+   "hthg": 1,
+   "htag": 1,
    "src": "football-data.org"
   }
  ]

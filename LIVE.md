@@ -1,16 +1,18 @@
 # Live record
 
-Updated Mon 28 Dec 17:37 UTC (14:37 Suriname) by the scheduled job, app model v0.10.1.
+Updated Mon 28 Dec 21:37 UTC (18:37 Suriname) by the scheduled job, app model v0.10.1.
 Every match is saved before kick-off and never changed after it. Results: football-data.org when available (provisional), football-data.co.uk final.
 
-* Saved: 130 matches, settled: 127
-* Picks that came true: 103 of 127 (81%); the model claimed 77%
-* Home/draw/away error (RPS, lower is better): model 0.1907, Bet365 0.1923 over 127 matches
+* Saved: 130 matches, settled: 129
+* Picks that came true: 105 of 129 (81%); the model claimed 77%
+* Home/draw/away error (RPS, lower is better): model 0.1895, Bet365 0.1912 over 129 matches
 
 ## Latest results
 
 | Date | Match | H / D / A | Pick | Score | |
 |---|---|---|---|---|---|
+| 2026-12-28 | Maritimo v Sp Braga | 17% / 19% / 64% | Over 1.5 goals 80% | 0-2 | ✅ |
+| 2026-12-28 | Gil Vicente v Arouca | 45% / 26% / 29% | Under 3.5 goals 76% | 1-1 | ✅ |
 | 2026-12-27 | Santa Clara v Estrela | 53% / 26% / 21% | Santa Clara to score 76% | 4-0 | ✅ |
 | 2026-12-27 | Man United v Nott'm Forest | 45% / 26% / 30% | Man United under 2.5 goals 75% | 2-0 | ✅ |
 | 2026-12-27 | Crystal Palace v Arsenal | 15% / 23% / 61% | Goal in the 2nd half 79% | 1-1 | ✅ |
@@ -49,8 +51,6 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | 2026-12-20 | Estrela v Maritimo | 47% / 24% / 29% | Estrela under 2.5 goals 79% | 1-1 | ✅ |
 | 2026-12-20 | Celta v Ath Madrid | 28% / 26% / 46% | Ath Madrid under 2.5 goals 79% | 0-2 | ✅ |
 | 2026-12-20 | Cambuur v Groningen | 42% / 21% / 37% | Over 2.5 goals 76% | 1-2 | ✅ |
-| 2026-12-20 | Brighton v Ipswich | 74% / 17% / 10% | Ipswich under 1.5 goals 80% | 4-0 | ✅ |
-| 2026-12-20 | Atalanta v Napoli | 36% / 25% / 39% | Goal in the 2nd half 77% | 2-2 | ✅ |
 
 ## By pick type
 
@@ -58,10 +58,10 @@ Every match is saved before kick-off and never changed after it. Results: footba
 |---|---|---|---|---|
 | Goal in the 1st half | 33 | 30 (91%) | 77% | as claimed |
 | Goal in the 2nd half | 22 | 17 (77%) | 77% | too few to tell (under 30) |
-| Under 3.5 goals | 13 | 11 (85%) | 77% | too few to tell (under 30) |
+| Under 3.5 goals | 14 | 12 (86%) | 77% | too few to tell (under 30) |
 | Away team to score | 11 | 8 (73%) | 78% | too few to tell (under 30) |
 | Home team to score | 9 | 6 (67%) | 77% | too few to tell (under 30) |
-| Over 1.5 goals | 7 | 6 (86%) | 79% | too few to tell (under 30) |
+| Over 1.5 goals | 8 | 7 (88%) | 79% | too few to tell (under 30) |
 | Away team under 1.5 goals | 6 | 5 (83%) | 78% | too few to tell (under 30) |
 | Home team under 2.5 goals | 6 | 5 (83%) | 78% | too few to tell (under 30) |
 | Over 2.5 goals | 5 | 4 (80%) | 77% | too few to tell (under 30) |
@@ -76,6 +76,4 @@ Every match is saved before kick-off and never changed after it. Results: footba
 
 | Date | Match | H / D / A | Pick |
 |---|---|---|---|
-| 2026-12-28 | Gil Vicente v Arouca | 45% / 26% / 29% | Under 3.5 goals 76% |
-| 2026-12-28 | Maritimo v Sp Braga | 17% / 19% / 64% | Over 1.5 goals 80% |
 | 2026-12-28 | Porto v Nacional | 78% / 14% / 8% | Porto to win 78% |
