@@ -1,16 +1,19 @@
 # Live record
 
-Updated Tue 29 Dec 17:37 UTC (14:37 Suriname) by the scheduled job, app model v0.10.1.
+Updated Tue 29 Dec 21:37 UTC (18:37 Suriname) by the scheduled job, app model v0.10.1.
 Every match is saved before kick-off and never changed after it. Results: football-data.org when available (provisional), football-data.co.uk final.
 
-* Saved: 143 matches, settled: 130
-* Picks that came true: 106 of 130 (82%); the model claimed 77%
-* Home/draw/away error (RPS, lower is better): model 0.1882, Bet365 0.1899 over 130 matches
+* Saved: 143 matches, settled: 133
+* Picks that came true: 107 of 133 (80%); the model claimed 77%
+* Home/draw/away error (RPS, lower is better): model 0.1881, Bet365 0.1885 over 133 matches
 
 ## Latest results
 
 | Date | Match | H / D / A | Pick | Score | |
 |---|---|---|---|---|---|
+| 2026-12-29 | Tottenham v Brighton | 31% / 27% / 42% | Brighton under 2.5 goals 80% | 1-1 | ✅ |
+| 2026-12-29 | Hull v Leeds | 34% / 30% / 36% | Under 3.5 goals 78% | 0-5 | ❌ |
+| 2026-12-29 | Casa Pia v Famalicao | 27% / 26% / 47% | Under 3.5 goals 77% | 2-2 | ❌ |
 | 2026-12-28 | Porto v Nacional | 78% / 14% / 8% | Porto to win 78% | 3-1 | ✅ |
 | 2026-12-28 | Maritimo v Sp Braga | 17% / 19% / 64% | Over 1.5 goals 80% | 0-2 | ✅ |
 | 2026-12-28 | Gil Vicente v Arouca | 45% / 26% / 29% | Under 3.5 goals 76% | 1-1 | ✅ |
@@ -48,9 +51,6 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | 2026-12-20 | Genoa v Udinese | 43% / 26% / 31% | Under 3.5 goals 76% | 0-2 | ✅ |
 | 2026-12-20 | Freiburg v Stuttgart | 44% / 24% / 32% | Stuttgart to score 79% | 2-1 | ✅ |
 | 2026-12-20 | Fiorentina v Bologna | 35% / 25% / 39% | Goal in the 2nd half 77% | 1-3 | ✅ |
-| 2026-12-20 | Feyenoord v Twente | 48% / 23% / 29% | Goal in the 1st half 77% | 1-4 | ✅ |
-| 2026-12-20 | Estrela v Maritimo | 47% / 24% / 29% | Estrela under 2.5 goals 79% | 1-1 | ✅ |
-| 2026-12-20 | Celta v Ath Madrid | 28% / 26% / 46% | Ath Madrid under 2.5 goals 79% | 0-2 | ✅ |
 
 ## By pick type
 
@@ -58,14 +58,14 @@ Every match is saved before kick-off and never changed after it. Results: footba
 |---|---|---|---|---|
 | Goal in the 1st half | 33 | 30 (91%) | 77% | as claimed |
 | Goal in the 2nd half | 22 | 17 (77%) | 77% | too few to tell (under 30) |
-| Under 3.5 goals | 14 | 12 (86%) | 77% | too few to tell (under 30) |
+| Under 3.5 goals | 16 | 12 (75%) | 77% | too few to tell (under 30) |
 | Away team to score | 11 | 8 (73%) | 78% | too few to tell (under 30) |
 | Home team to score | 9 | 6 (67%) | 77% | too few to tell (under 30) |
 | Over 1.5 goals | 8 | 7 (88%) | 79% | too few to tell (under 30) |
 | Away team under 1.5 goals | 6 | 5 (83%) | 78% | too few to tell (under 30) |
 | Home team under 2.5 goals | 6 | 5 (83%) | 78% | too few to tell (under 30) |
+| Away team under 2.5 goals | 5 | 5 (100%) | 79% | too few to tell (under 30) |
 | Over 2.5 goals | 5 | 4 (80%) | 77% | too few to tell (under 30) |
-| Away team under 2.5 goals | 4 | 4 (100%) | 79% | too few to tell (under 30) |
 | Under 1.5 1st-half goals | 4 | 3 (75%) | 75% | too few to tell (under 30) |
 | Over 1.5 2nd-half goals | 3 | 1 (33%) | 77% | too few to tell (under 30) |
 | Home team over 1.5 goals | 2 | 1 (50%) | 76% | too few to tell (under 30) |
@@ -77,10 +77,7 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | Date | Match | H / D / A | Pick |
 |---|---|---|---|
 | 2026-12-29 | Benfica v Sp Lisbon | 40% / 22% / 38% | Sp Lisbon to score 80% |
-| 2026-12-29 | Casa Pia v Famalicao | 27% / 26% / 47% | Under 3.5 goals 77% |
 | 2026-12-29 | Everton v Man City | 18% / 24% / 57% | Goal in the 2nd half 79% |
-| 2026-12-29 | Hull v Leeds | 34% / 30% / 36% | Under 3.5 goals 78% |
-| 2026-12-29 | Tottenham v Brighton | 31% / 27% / 42% | Brighton under 2.5 goals 80% |
 | 2026-12-30 | Aston Villa v Liverpool | 33% / 25% / 42% | Aston Villa to score 77% |
 | 2026-12-30 | Coventry v Brentford | 21% / 22% / 57% | Goal in the 1st half 75% |
 | 2026-12-30 | Crystal Palace v Bournemouth | 34% / 26% / 40% | Bournemouth under 2.5 goals 79% |
