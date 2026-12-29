@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T21:37+00:00",
+ "updated": "2026-12-29T05:37+00:00",
  "schedule": {
   "runs_per_day": 5,
   "slots_utc": [
@@ -151,6 +151,17 @@
    "fthg": 1,
    "ftag": 1,
    "hthg": 1,
+   "htag": 1,
+   "src": "football-data.org"
+  },
+  {
+   "league": "primeira_liga",
+   "date": "2026-12-28",
+   "home": "Porto",
+   "away": "Nacional",
+   "fthg": 3,
+   "ftag": 1,
+   "hthg": 2,
    "htag": 1,
    "src": "football-data.org"
   }

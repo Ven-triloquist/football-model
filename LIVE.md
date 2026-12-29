@@ -1,16 +1,17 @@
 # Live record
 
-Updated Mon 28 Dec 21:37 UTC (18:37 Suriname) by the scheduled job, app model v0.10.1.
+Updated Tue 29 Dec 05:37 UTC (02:37 Suriname) by the scheduled job, app model v0.10.1.
 Every match is saved before kick-off and never changed after it. Results: football-data.org when available (provisional), football-data.co.uk final.
 
-* Saved: 130 matches, settled: 129
-* Picks that came true: 105 of 129 (81%); the model claimed 77%
-* Home/draw/away error (RPS, lower is better): model 0.1895, Bet365 0.1912 over 129 matches
+* Saved: 130 matches, settled: 130
+* Picks that came true: 106 of 130 (82%); the model claimed 77%
+* Home/draw/away error (RPS, lower is better): model 0.1882, Bet365 0.1899 over 130 matches
 
 ## Latest results
 
 | Date | Match | H / D / A | Pick | Score | |
 |---|---|---|---|---|---|
+| 2026-12-28 | Porto v Nacional | 78% / 14% / 8% | Porto to win 78% | 3-1 | ✅ |
 | 2026-12-28 | Maritimo v Sp Braga | 17% / 19% / 64% | Over 1.5 goals 80% | 0-2 | ✅ |
 | 2026-12-28 | Gil Vicente v Arouca | 45% / 26% / 29% | Under 3.5 goals 76% | 1-1 | ✅ |
 | 2026-12-27 | Santa Clara v Estrela | 53% / 26% / 21% | Santa Clara to score 76% | 4-0 | ✅ |
@@ -50,7 +51,6 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | 2026-12-20 | Feyenoord v Twente | 48% / 23% / 29% | Goal in the 1st half 77% | 1-4 | ✅ |
 | 2026-12-20 | Estrela v Maritimo | 47% / 24% / 29% | Estrela under 2.5 goals 79% | 1-1 | ✅ |
 | 2026-12-20 | Celta v Ath Madrid | 28% / 26% / 46% | Ath Madrid under 2.5 goals 79% | 0-2 | ✅ |
-| 2026-12-20 | Cambuur v Groningen | 42% / 21% / 37% | Over 2.5 goals 76% | 1-2 | ✅ |
 
 ## By pick type
 
@@ -69,11 +69,5 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | Under 1.5 1st-half goals | 4 | 3 (75%) | 75% | too few to tell (under 30) |
 | Over 1.5 2nd-half goals | 3 | 1 (33%) | 77% | too few to tell (under 30) |
 | Home team over 1.5 goals | 2 | 1 (50%) | 76% | too few to tell (under 30) |
-| Home team to win | 1 | 1 (100%) | 79% | too few to tell (under 30) |
+| Home team to win | 2 | 2 (100%) | 78% | too few to tell (under 30) |
 | Home team under 1.5 goals | 1 | 1 (100%) | 79% | too few to tell (under 30) |
-
-## Saved, waiting for the result
-
-| Date | Match | H / D / A | Pick |
-|---|---|---|---|
-| 2026-12-28 | Porto v Nacional | 78% / 14% / 8% | Porto to win 78% |
