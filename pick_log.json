@@ -3868,8 +3868,8 @@
   "pick": "Goal in the 1st half",
   "p": 0.7515,
   "odds": null,
-  "hit": null,
-  "score": null,
+  "hit": true,
+  "score": "1-3 (HT 1-2)",
   "pH": 0.204,
   "pD": 0.2235,
   "pA": 0.5725,
@@ -3878,7 +3878,12 @@
   "oD": 4.1,
   "oA": 1.75,
   "oO": 1.62,
-  "oU": 2.3
+  "oU": 2.3,
+  "fthg": 1,
+  "ftag": 3,
+  "hthg": 1,
+  "htag": 2,
+  "src": "football-data.org"
  },
  "premier_league|2026-12-30|Crystal Palace|Bournemouth": {
   "league": "premier_league",
@@ -3892,8 +3897,8 @@
   "pick": "Bournemouth under 2.5 goals",
   "p": 0.7905,
   "odds": null,
-  "hit": null,
-  "score": null,
+  "hit": true,
+  "score": "0-2 (HT 0-0)",
   "pH": 0.3364,
   "pD": 0.2637,
   "pA": 0.3999,
@@ -3902,7 +3907,12 @@
   "oD": 3.75,
   "oA": 2.0,
   "oO": 1.67,
-  "oU": 2.2
+  "oU": 2.2,
+  "fthg": 0,
+  "ftag": 2,
+  "hthg": 0,
+  "htag": 0,
+  "src": "football-data.org"
  },
  "premier_league|2026-12-30|Fulham|Arsenal": {
   "league": "premier_league",
@@ -3916,8 +3926,8 @@
   "pick": "Goal in the 2nd half",
   "p": 0.764,
   "odds": null,
-  "hit": null,
-  "score": null,
+  "hit": false,
+  "score": "1-2 (HT 1-2)",
   "pH": 0.1608,
   "pD": 0.251,
   "pA": 0.5882,
@@ -3926,7 +3936,12 @@
   "oD": 4.33,
   "oA": 1.5,
   "oO": 1.73,
-  "oU": 2.1
+  "oU": 2.1,
+  "fthg": 1,
+  "ftag": 2,
+  "hthg": 1,
+  "htag": 2,
+  "src": "football-data.org"
  },
  "premier_league|2026-12-30|Man United|Sunderland": {
   "league": "premier_league",
@@ -3940,8 +3955,8 @@
   "pick": "Goal in the 2nd half",
   "p": 0.791,
   "odds": null,
-  "hit": null,
-  "score": null,
+  "hit": true,
+  "score": "2-0 (HT 1-0)",
   "pH": 0.5077,
   "pD": 0.2558,
   "pA": 0.2365,
@@ -3950,7 +3965,12 @@
   "oD": 4.33,
   "oA": 5.5,
   "oO": 1.67,
-  "oU": 2.2
+  "oU": 2.2,
+  "fthg": 2,
+  "ftag": 0,
+  "hthg": 1,
+  "htag": 0,
+  "src": "football-data.org"
  },
  "premier_league|2026-12-30|Newcastle|Nott'm Forest": {
   "league": "premier_league",
@@ -3964,8 +3984,8 @@
   "pick": "Newcastle under 2.5 goals",
   "p": 0.7634,
   "odds": null,
-  "hit": null,
-  "score": null,
+  "hit": true,
+  "score": "2-2 (HT 2-0)",
   "pH": 0.4507,
   "pD": 0.2607,
   "pA": 0.2887,
@@ -3974,7 +3994,12 @@
   "oD": 3.5,
   "oA": 3.4,
   "oO": 1.8,
-  "oU": 2.0
+  "oU": 2.0,
+  "fthg": 2,
+  "ftag": 2,
+  "hthg": 2,
+  "htag": 0,
+  "src": "football-data.org"
  },
  "premier_league|2026-12-30|Aston Villa|Liverpool": {
   "league": "premier_league",
