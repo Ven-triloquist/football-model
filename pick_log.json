@@ -3796,7 +3796,7 @@
   "ftag": 5,
   "hthg": 0,
   "htag": 3,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "premier_league|2026-12-29|Tottenham|Brighton": {
   "league": "premier_league",
@@ -3825,7 +3825,7 @@
   "ftag": 1,
   "hthg": 1,
   "htag": 1,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "premier_league|2026-12-29|Everton|Man City": {
   "league": "premier_league",
@@ -3854,7 +3854,7 @@
   "ftag": 0,
   "hthg": 0,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "premier_league|2026-12-30|Coventry|Brentford": {
   "league": "premier_league",
@@ -3883,7 +3883,7 @@
   "ftag": 3,
   "hthg": 1,
   "htag": 2,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "premier_league|2026-12-30|Crystal Palace|Bournemouth": {
   "league": "premier_league",
@@ -3912,7 +3912,7 @@
   "ftag": 2,
   "hthg": 0,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "premier_league|2026-12-30|Fulham|Arsenal": {
   "league": "premier_league",
@@ -3941,7 +3941,7 @@
   "ftag": 2,
   "hthg": 1,
   "htag": 2,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "premier_league|2026-12-30|Man United|Sunderland": {
   "league": "premier_league",
@@ -3970,7 +3970,7 @@
   "ftag": 0,
   "hthg": 1,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "premier_league|2026-12-30|Newcastle|Nott'm Forest": {
   "league": "premier_league",
@@ -3999,7 +3999,7 @@
   "ftag": 2,
   "hthg": 2,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "premier_league|2026-12-30|Aston Villa|Liverpool": {
   "league": "premier_league",
@@ -4028,7 +4028,7 @@
   "ftag": 5,
   "hthg": 2,
   "htag": 1,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "premier_league|2026-12-30|Ipswich|Chelsea": {
   "league": "premier_league",
@@ -4057,7 +4057,7 @@
   "ftag": 4,
   "hthg": 0,
   "htag": 1,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "primeira_liga|2026-12-29|Casa Pia|Famalicao": {
   "league": "primeira_liga",
@@ -4086,7 +4086,7 @@
   "ftag": 2,
   "hthg": 1,
   "htag": 1,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "primeira_liga|2026-12-29|Benfica|Sp Lisbon": {
   "league": "primeira_liga",
@@ -4115,7 +4115,7 @@
   "ftag": 1,
   "hthg": 2,
   "htag": 1,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  },
  "primeira_liga|2026-12-30|Estoril|Alverca": {
   "league": "primeira_liga",
@@ -4144,6 +4144,6 @@
   "ftag": 1,
   "hthg": 1,
   "htag": 0,
-  "src": "football-data.org"
+  "src": "football-data.co.uk"
  }
 }
