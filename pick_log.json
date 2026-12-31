@@ -4013,8 +4013,8 @@
   "pick": "Aston Villa to score",
   "p": 0.7713,
   "odds": null,
-  "hit": null,
-  "score": null,
+  "hit": true,
+  "score": "2-5 (HT 2-1)",
   "pH": 0.3276,
   "pD": 0.2501,
   "pA": 0.4223,
@@ -4023,7 +4023,12 @@
   "oD": 3.8,
   "oA": 2.5,
   "oO": 1.44,
-  "oU": 2.75
+  "oU": 2.75,
+  "fthg": 2,
+  "ftag": 5,
+  "hthg": 2,
+  "htag": 1,
+  "src": "football-data.org"
  },
  "premier_league|2026-12-30|Ipswich|Chelsea": {
   "league": "premier_league",
@@ -4037,8 +4042,8 @@
   "pick": "Goal in the 1st half",
   "p": 0.7685,
   "odds": null,
-  "hit": null,
-  "score": null,
+  "hit": true,
+  "score": "0-4 (HT 0-1)",
   "pH": 0.1585,
   "pD": 0.2015,
   "pA": 0.6399,
@@ -4047,7 +4052,12 @@
   "oD": 4.33,
   "oA": 1.6,
   "oO": 1.62,
-  "oU": 2.3
+  "oU": 2.3,
+  "fthg": 0,
+  "ftag": 4,
+  "hthg": 0,
+  "htag": 1,
+  "src": "football-data.org"
  },
  "primeira_liga|2026-12-29|Casa Pia|Famalicao": {
   "league": "primeira_liga",
@@ -4119,8 +4129,8 @@
   "pick": "Goal in the 2nd half",
   "p": 0.7914,
   "odds": null,
-  "hit": null,
-  "score": null,
+  "hit": true,
+  "score": "1-1 (HT 1-0)",
   "pH": 0.4115,
   "pD": 0.2426,
   "pA": 0.3459,
@@ -4129,6 +4139,11 @@
   "oD": 3.3,
   "oA": 2.65,
   "oO": 1.85,
-  "oU": 1.95
+  "oU": 1.95,
+  "fthg": 1,
+  "ftag": 1,
+  "hthg": 1,
+  "htag": 0,
+  "src": "football-data.org"
  }
 }
