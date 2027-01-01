@@ -1,6 +1,6 @@
 # Live record
 
-Updated Thu 31 Dec 21:37 UTC (18:37 Suriname) by the scheduled job, app model v0.10.1.
+Updated Fri 01 Jan 05:37 UTC (02:37 Suriname) by the scheduled job, app model v0.10.1.
 Every match is saved before kick-off and never changed after it. Results: football-data.org when available (provisional), football-data.co.uk final.
 
 * Saved: 186 matches, settled: 143
@@ -78,7 +78,7 @@ Every match is saved before kick-off and never changed after it. Results: footba
 |---|---|---|---|
 | 2027-01-01 | Leeds v Everton | 49% / 29% / 23% | Under 3.5 goals 77% |
 | 2027-01-02 | Arsenal v Ipswich | 86% / 10% / 4% | Over 2.5 goals 70% |
-| 2027-01-02 | Bournemouth v Aston Villa | 43% / 26% / 31% | Bournemouth under 2.5 goals 76% |
+| 2027-01-02 | Bournemouth v Aston Villa | 43% / 26% / 31% | Bournemouth under 2.5 goals 75% |
 | 2027-01-02 | Brentford v Crystal Palace | 52% / 24% / 24% | Goal in the 1st half 75% |
 | 2027-01-02 | Brest v Marseille | 38% / 21% / 41% | Brest to score 79% |
 | 2027-01-02 | Brighton v Man United | 49% / 25% / 26% | Goal in the 1st half 75% |
@@ -86,7 +86,7 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | 2027-01-02 | Espanol v Barcelona | 11% / 16% / 73% | Espanol under 1.5 goals 77% |
 | 2027-01-02 | Fiorentina v Lazio | 30% / 24% / 46% | Goal in the 2nd half 79% |
 | 2027-01-02 | Levante v Valencia | 41% / 26% / 32% | Goal in the 2nd half 78% |
-| 2027-01-02 | Liverpool v Coventry | 80% / 13% / 7% | Liverpool over 1.5 goals 80% |
+| 2027-01-02 | Liverpool v Coventry | 79% / 13% / 7% | Liverpool over 1.5 goals 80% |
 | 2027-01-02 | Lorient v Auxerre | 57% / 22% / 21% | Goal in the 2nd half 78% |
 | 2027-01-02 | Monaco v Nice | 53% / 21% / 26% | Goal in the 1st half 75% |
 | 2027-01-02 | Monza v Milan | 20% / 21% / 59% | Goal in the 1st half 74% |
@@ -111,7 +111,7 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | 2027-01-03 | Malaga v Elche | 23% / 23% / 54% | Goal in the 1st half 72% |
 | 2027-01-03 | Man City v Tottenham | 65% / 21% / 14% | Goal in the 1st half 76% |
 | 2027-01-03 | Moreirense v Academico Viseu | 40% / 25% / 35% | Goal in the 2nd half 77% |
-| 2027-01-03 | Paris FC v Le Havre | 64% / 20% / 17% | Le Havre under 1.5 goals 78% |
+| 2027-01-03 | Paris FC v Le Havre | 63% / 20% / 17% | Le Havre under 1.5 goals 78% |
 | 2027-01-03 | Parma v Napoli | 17% / 24% / 59% | Under 3.5 goals 78% |
 | 2027-01-03 | Real Madrid v Getafe | 79% / 15% / 6% | Real Madrid to win 79% |
 | 2027-01-03 | Santander v Ath Bilbao | 24% / 22% / 54% | Goal in the 1st half 75% |
