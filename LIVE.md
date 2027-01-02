@@ -1,16 +1,17 @@
 # Live record
 
-Updated Sat 02 Jan 10:37 UTC (07:37 Suriname) by the scheduled job, app model v0.10.1.
+Updated Sat 02 Jan 13:37 UTC (10:37 Suriname) by the scheduled job, app model v0.10.1.
 Every match is saved before kick-off and never changed after it. Results: football-data.org when available (provisional), football-data.co.uk final.
 
-* Saved: 186 matches, settled: 144
-* Picks that came true: 115 of 144 (80%); the model claimed 77%
-* Home/draw/away error (RPS, lower is better): model 0.1860, Bet365 0.1848 over 144 matches
+* Saved: 186 matches, settled: 145
+* Picks that came true: 115 of 145 (79%); the model claimed 77%
+* Home/draw/away error (RPS, lower is better): model 0.1865, Bet365 0.1854 over 145 matches
 
 ## Latest results
 
 | Date | Match | H / D / A | Pick | Score | |
 |---|---|---|---|---|---|
+| 2027-01-02 | Cagliari v Genoa | 37% / 28% / 35% | Under 1.5 1st-half goals 74% | 2-1 | ❌ |
 | 2027-01-01 | Leeds v Everton | 49% / 29% / 23% | Under 3.5 goals 77% | 3-1 | ❌ |
 | 2026-12-30 | Newcastle v Nott'm Forest | 45% / 26% / 29% | Newcastle under 2.5 goals 76% | 2-2 | ✅ |
 | 2026-12-30 | Man United v Sunderland | 51% / 26% / 24% | Goal in the 2nd half 79% | 2-0 | ✅ |
@@ -50,7 +51,6 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | 2026-12-20 | Union Berlin v Hoffenheim | 28% / 25% / 47% | Goal in the 1st half 75% | 1-5 | ✅ |
 | 2026-12-20 | Torino v Cagliari | 45% / 26% / 29% | Under 3.5 goals 76% | 1-0 | ✅ |
 | 2026-12-20 | Sunderland v Crystal Palace | 39% / 28% / 33% | Goal in the 2nd half 76% | 2-2 | ✅ |
-| 2026-12-20 | Schalke 04 v M'gladbach | 36% / 25% / 39% | M'gladbach to score 80% | 2-1 | ✅ |
 
 ## By pick type
 
@@ -66,7 +66,7 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | Away team under 1.5 goals | 6 | 5 (83%) | 78% | too few to tell (under 30) |
 | Away team under 2.5 goals | 6 | 6 (100%) | 79% | too few to tell (under 30) |
 | Over 2.5 goals | 5 | 4 (80%) | 77% | too few to tell (under 30) |
-| Under 1.5 1st-half goals | 4 | 3 (75%) | 75% | too few to tell (under 30) |
+| Under 1.5 1st-half goals | 5 | 3 (60%) | 75% | too few to tell (under 30) |
 | Over 1.5 2nd-half goals | 3 | 1 (33%) | 77% | too few to tell (under 30) |
 | Home team over 1.5 goals | 2 | 1 (50%) | 76% | too few to tell (under 30) |
 | Home team to win | 2 | 2 (100%) | 78% | too few to tell (under 30) |
@@ -81,7 +81,6 @@ Every match is saved before kick-off and never changed after it. Results: footba
 | 2027-01-02 | Brentford v Crystal Palace | 52% / 24% / 24% | Goal in the 1st half 75% |
 | 2027-01-02 | Brest v Marseille | 38% / 21% / 41% | Brest to score 79% |
 | 2027-01-02 | Brighton v Man United | 49% / 25% / 26% | Goal in the 1st half 75% |
-| 2027-01-02 | Cagliari v Genoa | 37% / 28% / 35% | Under 1.5 1st-half goals 74% |
 | 2027-01-02 | Espanol v Barcelona | 11% / 16% / 73% | Espanol under 1.5 goals 77% |
 | 2027-01-02 | Fiorentina v Lazio | 30% / 24% / 46% | Goal in the 2nd half 79% |
 | 2027-01-02 | Levante v Valencia | 41% / 26% / 32% | Goal in the 2nd half 78% |
